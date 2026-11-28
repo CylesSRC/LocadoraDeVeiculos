@@ -62,6 +62,7 @@ export function CategoriaForm({ categoria, onSubmit, onCancel }: CategoriaFormPr
         placeholder="120.00"
         required
         min={0.01}
+        step={0.01}
         error={erroValor}
         onChange={setValorLocacao}
       />

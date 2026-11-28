@@ -15,6 +15,7 @@ interface InputProps {
   required?: boolean;
   min?: number;
   max?: number;
+  step?: number | "any";
   onChange: (value: string) => void;
 }
 
@@ -28,6 +29,7 @@ export function Input({
   required = false,
   min,
   max,
+  step,
   onChange,
 }: InputProps) {
   const id = `campo-${name}`;
@@ -47,6 +49,7 @@ export function Input({
         required={required}
         min={min}
         max={max}
+        step={step}
         onChange={(event) => onChange(event.target.value)}
       />
       {error && <div className="invalid-feedback">{error}</div>}

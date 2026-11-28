@@ -6,6 +6,7 @@ const links = [
   { label: "Categorias", path: "/categorias" },
   { label: "Modelos", path: "/modelos" },
   { label: "Veículos", path: "/veiculos" },
+  { label: "Manutenções", path: "/manutencoes" },
   { label: "Clientes", path: "/clientes" },
   { label: "Locações", path: "/locacoes" },
 ];
