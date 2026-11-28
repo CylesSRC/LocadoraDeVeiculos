@@ -1,3 +1,5 @@
+export type SituacaoVeiculo = "DISPONIVEL" | "EM_MANUTENCAO";
+
 export interface Veiculo {
   id?: string;
   chassi: string;
@@ -6,6 +8,7 @@ export interface Veiculo {
   cor: string;
   kmRodado: number;
   modeloId: string;
+  situacao: SituacaoVeiculo;
 }
 
 export const veiculoInicial: Veiculo = {
@@ -15,4 +18,5 @@ export const veiculoInicial: Veiculo = {
   cor: "",
   kmRodado: 0,
   modeloId: "",
+  situacao: "DISPONIVEL",
 };

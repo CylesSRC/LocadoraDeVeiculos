@@ -38,7 +38,7 @@ export function Home() {
           <p className="text-primary text-uppercase small fw-semibold mb-1">Projeto em etapas</p>
           <h2 className="h3 mb-0">O que vamos construir</h2>
         </div>
-        <span className="badge text-bg-light border">Etapa 1: estrutura inicial</span>
+        <span className="badge text-bg-light border">Cadastros básicos em andamento</span>
       </div>
 
       <div className="row g-3">

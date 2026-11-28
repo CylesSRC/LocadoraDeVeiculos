@@ -1,0 +1,243 @@
+import { useEffect, useState } from "react";
+import { AlertMessage } from "../../components/AlertMessage";
+import { Button } from "../../components/Button";
+import { Modal } from "../../components/Modal";
+import { Table, type TableColumn } from "../../components/Table";
+import type { Locacao } from "../../models/Locacao";
+import type { Manutencao } from "../../models/Manutencao";
+import type { Marca } from "../../models/Marca";
+import type { Modelo } from "../../models/Modelo";
+import type { Veiculo } from "../../models/Veiculo";
+import { locacaoService } from "../../services/locacaoService";
+import { manutencaoService } from "../../services/manutencaoService";
+import { marcaService } from "../../services/marcaService";
+import { modeloService } from "../../services/modeloService";
+import { veiculoService } from "../../services/veiculoService";
+import { VeiculoForm, type DadosVeiculo } from "./VeiculoForm";
+
+type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };
+type SituacaoExibida = { nome: string; classe: string };
+
+const formatadorKm = new Intl.NumberFormat("pt-BR");
+
+function normalizarIdentificador(valor: string) {
+  return valor.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+export function VeiculoList() {
+  const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
+  const [modelos, setModelos] = useState<Modelo[]>([]);
+  const [marcas, setMarcas] = useState<Marca[]>([]);
+  const [locacoes, setLocacoes] = useState<Locacao[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [modalAberto, setModalAberto] = useState(false);
+  const [veiculoEmEdicao, setVeiculoEmEdicao] = useState<Veiculo | undefined>();
+  const [veiculoParaExcluir, setVeiculoParaExcluir] = useState<Veiculo | undefined>();
+  const [aviso, setAviso] = useState<Aviso | undefined>();
+
+  function situacaoAtual(veiculo: Veiculo): SituacaoExibida {
+    const estaLocado = locacoes.some(
+      (locacao) => locacao.veiculoId === veiculo.id && locacao.status === "ABERTA",
+    );
+
+    if (estaLocado) return { nome: "Locado", classe: "text-bg-warning" };
+    if (veiculo.situacao === "EM_MANUTENCAO") {
+      return { nome: "Em manutenção", classe: "text-bg-danger" };
+    }
+    return { nome: "Disponível", classe: "text-bg-success" };
+  }
+
+  const colunas: TableColumn<Veiculo>[] = [
+    { key: "placa", title: "Placa" },
+    { key: "chassi", title: "Chassi" },
+    {
+      key: "modeloId",
+      title: "Modelo",
+      render: (veiculo) => {
+        const modelo = modelos.find((item) => item.id === veiculo.modeloId);
+        const marca = marcas.find((item) => item.id === modelo?.marcaId);
+        if (!modelo) return "Modelo não encontrado";
+        return `${marca ? `${marca.nome} ` : ""}${modelo.nome} (${veiculo.anoFabricacao})`;
+      },
+    },
+    { key: "cor", title: "Cor" },
+    {
+      key: "kmRodado",
+      title: "Quilometragem",
+      render: (veiculo) => `${formatadorKm.format(veiculo.kmRodado)} km`,
+    },
+    {
+      key: "situacao",
+      title: "Situação",
+      render: (veiculo) => {
+        const situacao = situacaoAtual(veiculo);
+        return <span className={`badge ${situacao.classe}`}>{situacao.nome}</span>;
+      },
+    },
+  ];
+
+  async function carregarDados() {
+    setCarregando(true);
+    try {
+      const [listaVeiculos, listaModelos, listaMarcas, listaLocacoes] = await Promise.all([
+        veiculoService.listar(),
+        modeloService.listar(),
+        marcaService.listar(),
+        locacaoService.listar(),
+      ]);
+      setVeiculos(listaVeiculos);
+      setModelos(listaModelos);
+      setMarcas(listaMarcas);
+      setLocacoes(listaLocacoes);
+    } catch {
+      setAviso({
+        tipo: "danger",
+        texto: "Não foi possível carregar a frota. Confira se o JSON Server está iniciado.",
+      });
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  useEffect(() => {
+    void carregarDados();
+  }, []);
+
+  function abrirNovoCadastro() {
+    setVeiculoEmEdicao(undefined);
+    setModalAberto(true);
+  }
+
+  function abrirEdicao(veiculo: Veiculo) {
+    setVeiculoEmEdicao(veiculo);
+    setModalAberto(true);
+  }
+
+  async function salvarVeiculo(dados: DadosVeiculo) {
+    const placaNova = normalizarIdentificador(dados.placa);
+    const chassiNovo = normalizarIdentificador(dados.chassi);
+    const outrosVeiculos = veiculos.filter((veiculo) => veiculo.id !== veiculoEmEdicao?.id);
+
+    if (outrosVeiculos.some((veiculo) => normalizarIdentificador(veiculo.placa) === placaNova)) {
+      setAviso({ tipo: "warning", texto: "Já existe um veículo cadastrado com esta placa." });
+      throw new Error("Placa já cadastrada");
+    }
+    if (outrosVeiculos.some((veiculo) => normalizarIdentificador(veiculo.chassi) === chassiNovo)) {
+      setAviso({ tipo: "warning", texto: "Já existe um veículo cadastrado com este chassi." });
+      throw new Error("Chassi já cadastrado");
+    }
+
+    try {
+      if (veiculoEmEdicao?.id) {
+        await veiculoService.atualizar(veiculoEmEdicao.id, dados);
+        setAviso({ tipo: "success", texto: "Veículo atualizado." });
+      } else {
+        await veiculoService.criar(dados);
+        setAviso({ tipo: "success", texto: "Veículo cadastrado." });
+      }
+      await carregarDados();
+    } catch {
+      setAviso({ tipo: "danger", texto: "Não foi possível salvar o veículo. Tente novamente." });
+      throw new Error("Falha ao salvar veículo");
+    }
+  }
+
+  async function excluirVeiculo() {
+    const veiculo = veiculoParaExcluir;
+    if (!veiculo?.id) return;
+
+    try {
+      const [manutencoes, todasLocacoes] = await Promise.all([
+        manutencaoService.listar(),
+        locacaoService.listar(),
+      ]);
+      const possuiHistorico = manutencoes.some((item) => item.veiculoId === veiculo.id);
+      const possuiLocacoes = todasLocacoes.some((item) => item.veiculoId === veiculo.id);
+
+      if (possuiHistorico || possuiLocacoes) {
+        setAviso({
+          tipo: "warning",
+          texto: "Este veículo tem manutenções ou locações vinculadas e não pode ser excluído.",
+        });
+        setVeiculoParaExcluir(undefined);
+        return;
+      }
+
+      await veiculoService.excluir(veiculo.id);
+      setAviso({ tipo: "success", texto: "Veículo excluído." });
+      setVeiculoParaExcluir(undefined);
+      await carregarDados();
+    } catch {
+      setAviso({ tipo: "danger", texto: "Não foi possível excluir o veículo. Tente novamente." });
+    }
+  }
+
+  return (
+    <div className="container py-5">
+      <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+          <p className="text-primary text-uppercase small fw-semibold mb-1">Cadastro básico</p>
+          <h1 className="h2 mb-0">Veículos</h1>
+        </div>
+        <Button label="Novo veículo" onClick={abrirNovoCadastro} disabled={modelos.length === 0} />
+      </div>
+
+      {aviso && (
+        <AlertMessage
+          type={aviso.tipo}
+          message={aviso.texto}
+          onClose={() => setAviso(undefined)}
+        />
+      )}
+
+      {modelos.length === 0 && !carregando && (
+        <AlertMessage
+          type="info"
+          message="Cadastre um modelo antes de incluir veículos na frota."
+        />
+      )}
+
+      <section className="card shadow-sm">
+        <div className="card-body p-0">
+          {carregando ? (
+            <p className="text-secondary text-center py-5 mb-0">Carregando veículos...</p>
+          ) : (
+            <Table
+              columns={colunas}
+              data={veiculos}
+              getRowKey={(veiculo) => veiculo.id ?? veiculo.placa}
+              onEdit={abrirEdicao}
+              onDelete={setVeiculoParaExcluir}
+            />
+          )}
+        </div>
+      </section>
+
+      <Modal
+        show={modalAberto}
+        title={veiculoEmEdicao ? "Editar veículo" : "Novo veículo"}
+        onClose={() => setModalAberto(false)}
+      >
+        <VeiculoForm
+          veiculo={veiculoEmEdicao}
+          modelos={modelos}
+          marcas={marcas}
+          onSubmit={salvarVeiculo}
+          onCancel={() => setModalAberto(false)}
+        />
+      </Modal>
+
+      <Modal
+        show={Boolean(veiculoParaExcluir)}
+        title="Excluir veículo"
+        confirmLabel="Excluir"
+        onClose={() => setVeiculoParaExcluir(undefined)}
+        onConfirm={excluirVeiculo}
+      >
+        <p className="mb-0">
+          Quer mesmo excluir o veículo de placa <strong>{veiculoParaExcluir?.placa}</strong>?
+        </p>
+      </Modal>
+    </div>
+  );
+}
