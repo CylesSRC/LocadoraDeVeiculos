@@ -23,27 +23,25 @@ export function Modal({
   return (
     <div className="modal-backdrop-custom" role="presentation" onMouseDown={onClose}>
       <section
-        className="modal-dialog modal-dialog-centered"
+        className="modal-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-titulo"
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="modal-content">
-          <header className="modal-header">
-            <h2 className="modal-title fs-5" id="modal-titulo">
-              {title}
-            </h2>
-            <Button label="Fechar" variant="secondary" onClick={onClose} />
-          </header>
-          <div className="modal-body">{children}</div>
-          {onConfirm && (
-            <footer className="modal-footer">
-              <Button label="Cancelar" variant="secondary" onClick={onClose} />
-              <Button label={confirmLabel} onClick={onConfirm} />
-            </footer>
-          )}
-        </div>
+        <header className="modal-header">
+          <h2 className="modal-title fs-5" id="modal-titulo">
+            {title}
+          </h2>
+          <Button label="Fechar" variant="secondary" onClick={onClose} />
+        </header>
+        <div className="modal-body">{children}</div>
+        {onConfirm && (
+          <footer className="modal-footer">
+            <Button label="Cancelar" variant="secondary" onClick={onClose} />
+            <Button label={confirmLabel} onClick={onConfirm} />
+          </footer>
+        )}
       </section>
     </div>
   );

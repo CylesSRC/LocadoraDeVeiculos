@@ -4,6 +4,7 @@ import { Home } from "./pages/Home";
 import { ModuloEmConstrucao } from "./pages/ModuloEmConstrucao";
 import { MarcaList } from "./pages/marcas/MarcaList";
 import { CategoriaList } from "./pages/categorias/CategoriaList";
+import { ModeloList } from "./pages/modelos/ModeloList";
 
 const modulos = [
   { rota: "/marcas", titulo: "Marcas" },
@@ -24,8 +25,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/marcas" element={<MarcaList />} />
           <Route path="/categorias" element={<CategoriaList />} />
+          <Route path="/modelos" element={<ModeloList />} />
           {modulos
-            .filter((modulo) => !["/marcas", "/categorias"].includes(modulo.rota))
+            .filter((modulo) => !["/marcas", "/categorias", "/modelos"].includes(modulo.rota))
             .map((modulo) => (
               <Route
                 key={modulo.rota}
