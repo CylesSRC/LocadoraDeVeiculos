@@ -1,0 +1,33 @@
+{
+  "marcas": [
+    { "id": "1", "nome": "Toyota" },
+    { "id": "2", "nome": "Fiat" },
+    { "id": "3", "nome": "Chevrolet" }
+  ],
+  "categorias": [
+    { "id": "1", "nome": "Econômico", "valorLocacao": 120 },
+    { "id": "2", "nome": "Intermediário", "valorLocacao": 180 },
+    { "id": "3", "nome": "SUV", "valorLocacao": 280 }
+  ],
+  "modelos": [
+    { "id": "1", "nome": "Corolla", "ano": 2024, "marcaId": "1", "categoriaId": "2" },
+    { "id": "2", "nome": "Argo", "ano": 2023, "marcaId": "2", "categoriaId": "1" },
+    { "id": "3", "nome": "Tracker", "ano": 2024, "marcaId": "3", "categoriaId": "3" }
+  ],
+  "veiculos": [
+    { "id": "1", "chassi": "TESTE0000000000001", "placa": "ABC1D23", "anoFabricacao": 2024, "cor": "Prata", "kmRodado": 15000, "modeloId": "1" },
+    { "id": "2", "chassi": "TESTE0000000000002", "placa": "DEF4G56", "anoFabricacao": 2023, "cor": "Branco", "kmRodado": 22000, "modeloId": "2" },
+    { "id": "3", "chassi": "TESTE0000000000003", "placa": "HIJ7K89", "anoFabricacao": 2024, "cor": "Azul", "kmRodado": 8000, "modeloId": "3" }
+  ],
+  "manutencoes": [],
+  "clientes": [
+    { "id": "1", "nome": "Ana Silva", "cpf": "00000000001", "cnh": "TESTECNH001", "validadeCnh": "2028-12-31", "telefone": "11900000001", "email": "ana@example.com", "endereco": "Rua Um, 100" },
+    { "id": "2", "nome": "Bruno Costa", "cpf": "00000000002", "cnh": "TESTECNH002", "validadeCnh": "2029-06-30", "telefone": "11900000002", "email": "bruno@example.com", "endereco": "Rua Dois, 200" },
+    { "id": "3", "nome": "Carla Souza", "cpf": "00000000003", "cnh": "TESTECNH003", "validadeCnh": "2027-09-15", "telefone": "11900000003", "email": "carla@example.com", "endereco": "Rua Três, 300" }
+  ],
+  "locacoes": [],
+  "contratos": [],
+  "vistorias": [],
+  "pagamentos": [],
+  "notasFiscais": []
+}

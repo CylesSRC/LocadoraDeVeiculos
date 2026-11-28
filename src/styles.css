@@ -1,0 +1,72 @@
+:root {
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172b3a;
+  background: #f7f8fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f7f8fa;
+}
+
+.app-navbar {
+  background: #173b57;
+}
+
+.app-navbar .navbar-brand {
+  letter-spacing: 0.02em;
+}
+
+.app-navbar .nav-link {
+  color: rgb(255 255 255 / 78%);
+  border-radius: 0.5rem;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link.active {
+  color: #fff;
+  background: rgb(255 255 255 / 12%);
+}
+
+.home-hero {
+  color: #fff;
+  background: linear-gradient(120deg, #173b57, #246d78);
+  border-radius: 1rem;
+  box-shadow: 0 1rem 2rem rgb(23 59 87 / 14%);
+}
+
+.hero-kicker {
+  color: #b9e7de;
+  letter-spacing: 0.1em;
+}
+
+.hero-description {
+  max-width: 42rem;
+  color: rgb(255 255 255 / 82%);
+}
+
+.card {
+  border-color: #e6ebef;
+  border-radius: 0.85rem;
+}
+
+.modal-backdrop-custom {
+  position: fixed;
+  z-index: 1055;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 1rem;
+  background: rgb(17 34 48 / 55%);
+}
+
+.modal-backdrop-custom .modal-dialog {
+  width: min(100%, 32rem);
+  margin: auto;
+}
