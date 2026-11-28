@@ -6,7 +6,7 @@ import {
   calcularValorFinalLocacao,
   calcularValorLocacao,
 } from "../src/utils/locacao.ts";
-import { calcularSaldoDisponivel, ultrapassaSaldoPagamento } from "../src/utils/pagamento.ts";
+import { calcularSaldoDisponivel, locacaoPodeReceberPagamento, ultrapassaSaldoPagamento } from "../src/utils/pagamento.ts";
 import { normalizarIdentificadores } from "../src/utils/identificadores.ts";
 
 test("calcula as diárias entre a retirada e a devolução prevista", () => {
@@ -41,6 +41,11 @@ test("calcula o saldo considerando pagamentos pendentes e pagos, mas ignora esto
   assert.equal(calcularSaldoDisponivel(500, pagamentos, "2"), 300);
   assert.equal(ultrapassaSaldoPagamento(150, 150), false);
   assert.equal(ultrapassaSaldoPagamento(150.01, 150), true);
+  assert.equal(locacaoPodeReceberPagamento("FINALIZADA", 450, pagamentos), true);
+  assert.equal(locacaoPodeReceberPagamento("FINALIZADA", 450, [...pagamentos, {
+    id: "4", locacaoId: "10", data: "2026-11-28", valor: 150, forma: "PIX", status: "PAGO",
+  }]), false);
+  assert.equal(locacaoPodeReceberPagamento("CANCELADA", 500, []), false);
 });
 
 test("normaliza identificadores numéricos e referências para texto", () => {

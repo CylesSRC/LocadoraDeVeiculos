@@ -1,4 +1,5 @@
 import type { Pagamento } from "../models/Pagamento";
+import type { StatusLocacao } from "../models/Locacao";
 
 export function calcularSaldoDisponivel(
   valorTotalLocacao: number,
@@ -17,4 +18,12 @@ export function calcularSaldoDisponivel(
 
 export function ultrapassaSaldoPagamento(valor: number, saldoDisponivel: number) {
   return valor > saldoDisponivel + 0.009;
+}
+
+export function locacaoPodeReceberPagamento(
+  status: StatusLocacao,
+  valorTotalLocacao: number,
+  pagamentos: Pagamento[],
+) {
+  return status !== "CANCELADA" && calcularSaldoDisponivel(valorTotalLocacao, pagamentos) > 0;
 }

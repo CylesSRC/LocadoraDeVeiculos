@@ -7,7 +7,7 @@ import type { Cliente } from "../../models/Cliente";
 import type { Locacao } from "../../models/Locacao";
 import type { Pagamento, FormaPagamento, StatusPagamento } from "../../models/Pagamento";
 import type { Veiculo } from "../../models/Veiculo";
-import { calcularSaldoDisponivel, ultrapassaSaldoPagamento } from "../../utils/pagamento";
+import { calcularSaldoDisponivel, locacaoPodeReceberPagamento, ultrapassaSaldoPagamento } from "../../utils/pagamento";
 
 export type DadosPagamento = Omit<Pagamento, "id">;
 
@@ -63,9 +63,18 @@ export function PagamentoForm({
   const [erroEnvio, setErroEnvio] = useState("");
   const [salvando, setSalvando] = useState(false);
 
-  const locacoesPermitidas = locacoes.filter((locacao) =>
-    locacao.status !== "CANCELADA" || locacao.id === pagamento?.locacaoId,
+  const locacoesComSaldo = locacoes.filter((locacao) =>
+    locacaoPodeReceberPagamento(
+      locacao.status,
+      locacao.valorTotal,
+      pagamentos.filter((item) => item.locacaoId === locacao.id),
+    ),
   );
+  const locacoesPermitidas = pagamento
+    ? locacoes.filter((locacao) =>
+      locacao.id === pagamento.locacaoId || locacoesComSaldo.some((item) => item.id === locacao.id),
+    )
+    : locacoesComSaldo;
   const locacaoSelecionada = locacoes.find((locacao) => locacao.id === locacaoId);
   const clienteSelecionado = clientes.find((cliente) => cliente.id === locacaoSelecionada?.clienteId);
   const veiculoSelecionado = veiculos.find((veiculo) => veiculo.id === locacaoSelecionada?.veiculoId);
@@ -126,7 +135,7 @@ export function PagamentoForm({
     <form onSubmit={enviarFormulario}>
       {erroEnvio && <AlertMessage type="danger" message={erroEnvio} />}
       {locacoesPermitidas.length === 0 && (
-        <AlertMessage type="info" message="Cadastre uma locação antes de registrar um pagamento." />
+        <AlertMessage type="info" message="Não há locações com saldo disponível para receber um pagamento." />
       )}
 
       <Select

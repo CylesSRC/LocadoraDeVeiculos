@@ -12,7 +12,7 @@ import { clienteService } from "../../service/clienteService";
 import { locacaoService } from "../../service/locacaoService";
 import { pagamentoService } from "../../service/pagamentoService";
 import { veiculoService } from "../../service/veiculoService";
-import { calcularSaldoDisponivel, ultrapassaSaldoPagamento } from "../../utils/pagamento";
+import { calcularSaldoDisponivel, locacaoPodeReceberPagamento, ultrapassaSaldoPagamento } from "../../utils/pagamento";
 import { PagamentoForm, type DadosPagamento } from "./PagamentoForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };
@@ -61,6 +61,13 @@ export function PagamentoList() {
   const totalPendente = pagamentos
     .filter((pagamento) => pagamento.status === "PENDENTE")
     .reduce((total, pagamento) => total + pagamento.valor, 0);
+  const locacoesComSaldo = locacoes.filter((locacao) =>
+    locacaoPodeReceberPagamento(
+      locacao.status,
+      locacao.valorTotal,
+      pagamentos.filter((pagamento) => pagamento.locacaoId === locacao.id),
+    ),
+  );
 
   const colunas: TableColumn<Pagamento>[] = [
     { key: "data", title: "Data", render: (pagamento) => formatarData(pagamento.data) },
@@ -167,13 +174,16 @@ export function PagamentoList() {
           <p className="text-primary text-uppercase small fw-semibold mb-1">Financeiro</p>
           <h1 className="h2 mb-0">Pagamentos</h1>
         </div>
-        <Button label="Registrar pagamento" onClick={abrirNovoPagamento} disabled={locacoes.length === 0} />
+      <Button label="Registrar pagamento" onClick={abrirNovoPagamento} disabled={locacoesComSaldo.length === 0} />
       </div>
 
       {aviso && <AlertMessage type={aviso.tipo} message={aviso.texto} onClose={() => setAviso(undefined)} />}
 
       {!carregando && locacoes.length === 0 && (
         <AlertMessage type="info" message="Registre uma locação antes de lançar um pagamento." />
+      )}
+      {!carregando && locacoes.length > 0 && locacoesComSaldo.length === 0 && (
+        <AlertMessage type="info" message="Todas as locações estão canceladas ou sem saldo disponível para pagamento." />
       )}
 
       <div className="row g-3 mb-4">
