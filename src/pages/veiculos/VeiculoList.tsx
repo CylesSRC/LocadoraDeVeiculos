@@ -3,22 +3,26 @@ import { AlertMessage } from "../../components/AlertMessage";
 import { Button } from "../../components/Button";
 import { Modal } from "../../components/Modal";
 import { Table, type TableColumn } from "../../components/Table";
-import type { Locacao } from "../../models/Locacao";
 import type { Manutencao } from "../../models/Manutencao";
+import type { Locacao } from "../../models/Locacao";
 import type { Marca } from "../../models/Marca";
 import type { Modelo } from "../../models/Modelo";
 import type { Veiculo } from "../../models/Veiculo";
-import { locacaoService } from "../../services/locacaoService";
-import { manutencaoService } from "../../services/manutencaoService";
-import { marcaService } from "../../services/marcaService";
-import { modeloService } from "../../services/modeloService";
-import { veiculoService } from "../../services/veiculoService";
+import { locacaoService } from "../../service/locacaoService";
+import { manutencaoService } from "../../service/manutencaoService";
+import { marcaService } from "../../service/marcaService";
+import { modeloService } from "../../service/modeloService";
+import { veiculoService } from "../../service/veiculoService";
 import { VeiculoForm, type DadosVeiculo } from "./VeiculoForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };
 type SituacaoExibida = { nome: string; classe: string };
 
 const formatadorKm = new Intl.NumberFormat("pt-BR");
+const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
 
 function normalizarIdentificador(valor: string) {
   return valor.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -28,11 +32,13 @@ export function VeiculoList() {
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
   const [modelos, setModelos] = useState<Modelo[]>([]);
   const [marcas, setMarcas] = useState<Marca[]>([]);
+  const [manutencoes, setManutencoes] = useState<Manutencao[]>([]);
   const [locacoes, setLocacoes] = useState<Locacao[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [modalAberto, setModalAberto] = useState(false);
   const [veiculoEmEdicao, setVeiculoEmEdicao] = useState<Veiculo | undefined>();
   const [veiculoParaExcluir, setVeiculoParaExcluir] = useState<Veiculo | undefined>();
+  const [veiculoDoHistorico, setVeiculoDoHistorico] = useState<Veiculo | undefined>();
   const [aviso, setAviso] = useState<Aviso | undefined>();
 
   function situacaoAtual(veiculo: Veiculo): SituacaoExibida {
@@ -79,16 +85,18 @@ export function VeiculoList() {
   async function carregarDados() {
     setCarregando(true);
     try {
-      const [listaVeiculos, listaModelos, listaMarcas, listaLocacoes] = await Promise.all([
+      const [listaVeiculos, listaModelos, listaMarcas, listaLocacoes, listaManutencoes] = await Promise.all([
         veiculoService.listar(),
         modeloService.listar(),
         marcaService.listar(),
         locacaoService.listar(),
+        manutencaoService.listar(),
       ]);
       setVeiculos(listaVeiculos);
       setModelos(listaModelos);
       setMarcas(listaMarcas);
       setLocacoes(listaLocacoes);
+      setManutencoes(listaManutencoes);
     } catch {
       setAviso({
         tipo: "danger",
@@ -206,6 +214,13 @@ export function VeiculoList() {
               columns={colunas}
               data={veiculos}
               getRowKey={(veiculo) => veiculo.id ?? veiculo.placa}
+              renderActions={(veiculo) => (
+                <Button
+                  label="Histórico"
+                  variant="outline-primary"
+                  onClick={() => setVeiculoDoHistorico(veiculo)}
+                />
+              )}
               onEdit={abrirEdicao}
               onDelete={setVeiculoParaExcluir}
             />
@@ -237,6 +252,30 @@ export function VeiculoList() {
         <p className="mb-0">
           Quer mesmo excluir o veículo de placa <strong>{veiculoParaExcluir?.placa}</strong>?
         </p>
+      </Modal>
+
+      <Modal
+        show={Boolean(veiculoDoHistorico)}
+        title={`Manutenções de ${veiculoDoHistorico?.placa ?? "veículo"}`}
+        onClose={() => setVeiculoDoHistorico(undefined)}
+      >
+        {(() => {
+          const historico = manutencoes.filter((item) => item.veiculoId === veiculoDoHistorico?.id);
+          if (historico.length === 0) {
+            return <p className="text-secondary mb-0">Este veículo ainda não tem manutenções registradas.</p>;
+          }
+          return (
+            <Table
+              columns={[
+                { key: "data", title: "Data" },
+                { key: "descricao", title: "Serviço" },
+                { key: "valor", title: "Valor", render: (manutencao) => formatadorMoeda.format(manutencao.valor) },
+              ]}
+              data={historico}
+              getRowKey={(manutencao) => manutencao.id ?? `${manutencao.veiculoId}-${manutencao.data}`}
+            />
+          );
+        })()}
       </Modal>
     </div>
   );

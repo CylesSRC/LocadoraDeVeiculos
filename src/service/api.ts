@@ -1,4 +1,5 @@
 import axios from "axios";
+import { normalizarIdentificadores } from "../utils/identificadores";
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:3001",
@@ -19,19 +20,19 @@ export function criarServico<T extends { id?: string }>(
   return {
     listar: async (): Promise<T[]> => {
       const resposta = await api.get<T[]>(`/${recurso}`);
-      return resposta.data;
+      return resposta.data.map(normalizarIdentificadores);
     },
     buscarPorId: async (id: string): Promise<T> => {
       const resposta = await api.get<T>(`/${recurso}/${id}`);
-      return resposta.data;
+      return normalizarIdentificadores(resposta.data);
     },
     criar: async (dados: Omit<T, "id">): Promise<T> => {
       const resposta = await api.post<T>(`/${recurso}`, dados);
-      return resposta.data;
+      return normalizarIdentificadores(resposta.data);
     },
     atualizar: async (id: string, dados: Omit<T, "id">): Promise<T> => {
       const resposta = await api.put<T>(`/${recurso}/${id}`, dados);
-      return resposta.data;
+      return normalizarIdentificadores(resposta.data);
     },
     excluir: async (id: string): Promise<void> => {
       await api.delete(`/${recurso}/${id}`);

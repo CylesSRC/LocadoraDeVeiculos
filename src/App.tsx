@@ -8,6 +8,9 @@ import { ModeloList } from "./pages/modelos/ModeloList";
 import { VeiculoList } from "./pages/veiculos/VeiculoList";
 import { ManutencaoList } from "./pages/manutencoes/ManutencaoList";
 import { ClienteList } from "./pages/clientes/ClienteList";
+import { LocacaoList } from "./pages/locacoes/LocacaoList";
+import { LocacaoDetalhe } from "./pages/locacoes/LocacaoDetalhe";
+import { PagamentoList } from "./pages/pagamentos/PagamentoList";
 
 const modulos = [
   { rota: "/marcas", titulo: "Marcas" },
@@ -32,8 +35,11 @@ export default function App() {
           <Route path="/veiculos" element={<VeiculoList />} />
           <Route path="/manutencoes" element={<ManutencaoList />} />
           <Route path="/clientes" element={<ClienteList />} />
+          <Route path="/locacoes" element={<LocacaoList />} />
+          <Route path="/locacoes/:id" element={<LocacaoDetalhe />} />
+          <Route path="/pagamentos" element={<PagamentoList />} />
           {modulos
-            .filter((modulo) => !["/marcas", "/categorias", "/modelos", "/veiculos", "/manutencoes", "/clientes"].includes(modulo.rota))
+            .filter((modulo) => !["/marcas", "/categorias", "/modelos", "/veiculos", "/manutencoes", "/clientes", "/locacoes", "/pagamentos"].includes(modulo.rota))
             .map((modulo) => (
               <Route
                 key={modulo.rota}

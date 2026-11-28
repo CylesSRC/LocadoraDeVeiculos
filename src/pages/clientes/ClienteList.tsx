@@ -5,8 +5,8 @@ import { Modal } from "../../components/Modal";
 import { Table, type TableColumn } from "../../components/Table";
 import type { Cliente } from "../../models/Cliente";
 import type { Locacao } from "../../models/Locacao";
-import { clienteService } from "../../services/clienteService";
-import { locacaoService } from "../../services/locacaoService";
+import { clienteService } from "../../service/clienteService";
+import { locacaoService } from "../../service/locacaoService";
 import { ClienteForm, type DadosCliente } from "./ClienteForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };

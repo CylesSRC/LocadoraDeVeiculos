@@ -11,6 +11,7 @@ interface TableProps<T> {
   columns: TableColumn<T>[];
   data: T[];
   getRowKey: (row: T) => string;
+  renderActions?: (row: T) => ReactNode;
   onEdit?: (row: T) => void;
   onDelete?: (row: T) => void;
 }
@@ -19,10 +20,11 @@ export function Table<T>({
   columns,
   data,
   getRowKey,
+  renderActions,
   onEdit,
   onDelete,
 }: TableProps<T>) {
-  const hasActions = Boolean(onEdit || onDelete);
+  const hasActions = Boolean(renderActions || onEdit || onDelete);
 
   return (
     <div className="table-responsive">
@@ -47,8 +49,11 @@ export function Table<T>({
               ))}
               {hasActions && (
                 <td className="text-end text-nowrap">
+                  {renderActions?.(row)}
                   {onEdit && (
-                    <Button label="Editar" variant="outline-primary" onClick={() => onEdit(row)} />
+                    <span className={renderActions ? "ms-2" : ""}>
+                      <Button label="Editar" variant="outline-primary" onClick={() => onEdit(row)} />
+                    </span>
                   )}
                   {onDelete && (
                     <span className="ms-2">

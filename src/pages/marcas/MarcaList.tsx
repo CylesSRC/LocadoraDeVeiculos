@@ -5,8 +5,8 @@ import { Modal } from "../../components/Modal";
 import { Table, type TableColumn } from "../../components/Table";
 import type { Marca } from "../../models/Marca";
 import type { Modelo } from "../../models/Modelo";
-import { marcaService } from "../../services/marcaService";
-import { modeloService } from "../../services/modeloService";
+import { marcaService } from "../../service/marcaService";
+import { modeloService } from "../../service/modeloService";
 import { MarcaForm, type DadosMarca } from "./MarcaForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };

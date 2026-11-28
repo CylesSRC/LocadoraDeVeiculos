@@ -9,6 +9,7 @@ const links = [
   { label: "Manutenções", path: "/manutencoes" },
   { label: "Clientes", path: "/clientes" },
   { label: "Locações", path: "/locacoes" },
+  { label: "Pagamentos", path: "/pagamentos" },
 ];
 
 export function Navbar() {

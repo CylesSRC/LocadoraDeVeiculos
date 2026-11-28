@@ -7,10 +7,10 @@ import type { Categoria } from "../../models/Categoria";
 import type { Marca } from "../../models/Marca";
 import type { Modelo } from "../../models/Modelo";
 import type { Veiculo } from "../../models/Veiculo";
-import { categoriaService } from "../../services/categoriaService";
-import { marcaService } from "../../services/marcaService";
-import { modeloService } from "../../services/modeloService";
-import { veiculoService } from "../../services/veiculoService";
+import { categoriaService } from "../../service/categoriaService";
+import { marcaService } from "../../service/marcaService";
+import { modeloService } from "../../service/modeloService";
+import { veiculoService } from "../../service/veiculoService";
 import { ModeloForm, type DadosModelo } from "./ModeloForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };

@@ -6,9 +6,9 @@ import { Table, type TableColumn } from "../../components/Table";
 import type { Manutencao } from "../../models/Manutencao";
 import type { Modelo } from "../../models/Modelo";
 import type { Veiculo } from "../../models/Veiculo";
-import { manutencaoService } from "../../services/manutencaoService";
-import { modeloService } from "../../services/modeloService";
-import { veiculoService } from "../../services/veiculoService";
+import { manutencaoService } from "../../service/manutencaoService";
+import { modeloService } from "../../service/modeloService";
+import { veiculoService } from "../../service/veiculoService";
 import { ManutencaoForm, type DadosManutencao } from "./ManutencaoForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };
