@@ -11,6 +11,7 @@ import type { Modelo } from "../../models/Modelo";
 import type { NivelCombustivel } from "../../models/Vistoria";
 import type { Veiculo } from "../../models/Veiculo";
 import { calcularDiariasNaDevolucao, calcularValorFinalLocacao } from "../../utils/locacao";
+import { quilometragemDevolucaoValida } from "../../utils/regrasLocacao";
 
 export interface DadosDevolucao {
   locacaoId: string;
@@ -121,7 +122,7 @@ export function DevolucaoForm({
     }
     if (!Number.isInteger(quilometragem) || quilometragem < 0) {
       novosErros.kmDevolucao = "Informe uma quilometragem válida.";
-    } else if (locacaoSelecionada && quilometragem < locacaoSelecionada.kmRetirada) {
+    } else if (locacaoSelecionada && !quilometragemDevolucaoValida(locacaoSelecionada.kmRetirada, quilometragem)) {
       novosErros.kmDevolucao = `A quilometragem deve ser igual ou maior que ${locacaoSelecionada.kmRetirada} km.`;
     }
     if (locacaoSelecionada && !categoria) {

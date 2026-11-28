@@ -20,6 +20,7 @@ import { modeloService } from "../../service/modeloService";
 import { veiculoService } from "../../service/veiculoService";
 import { vistoriaService } from "../../service/vistoriaService";
 import { calcularValorFinalLocacao } from "../../utils/locacao";
+import { cnhValidaNaRetirada, quilometragemDevolucaoValida, veiculoPodeSerLocado } from "../../utils/regrasLocacao";
 import { DevolucaoForm, type DadosDevolucao } from "./DevolucaoForm";
 import { LocacaoForm, type DadosNovaLocacao } from "./LocacaoForm";
 
@@ -65,8 +66,10 @@ export function LocacaoList() {
   const [aviso, setAviso] = useState<Aviso | undefined>();
 
   const veiculosDisponiveis = veiculos.filter((veiculo) =>
-    veiculo.situacao === "DISPONIVEL" &&
-    !locacoes.some((locacao) => locacao.veiculoId === veiculo.id && locacao.status === "ABERTA"),
+    veiculoPodeSerLocado(
+      veiculo.situacao,
+      locacoes.some((locacao) => locacao.veiculoId === veiculo.id && locacao.status === "ABERTA"),
+    ),
   );
   const locacoesParaDevolucao = locacoes.filter((locacao) =>
     locacao.status === "ABERTA" && locacao.dataRetirada <= dataLocalHoje(),
@@ -150,13 +153,16 @@ export function LocacaoList() {
       ]);
       const veiculoAtual = listaVeiculos.find((veiculo) => veiculo.id === dados.veiculoId);
 
-      if (!veiculoAtual || veiculoAtual.situacao !== "DISPONIVEL") {
+      if (!veiculoAtual) {
         throw new Error("Este veículo não está mais disponível para locação.");
       }
-      if (listaLocacoes.some((locacao) => locacao.veiculoId === dados.veiculoId && locacao.status === "ABERTA")) {
+      const possuiLocacaoAberta = listaLocacoes.some(
+        (locacao) => locacao.veiculoId === dados.veiculoId && locacao.status === "ABERTA",
+      );
+      if (!veiculoPodeSerLocado(veiculoAtual.situacao, possuiLocacaoAberta)) {
         throw new Error("Este veículo já tem uma locação em aberto.");
       }
-      if (clienteAtual.validadeCnh < dados.dataRetirada) {
+      if (!cnhValidaNaRetirada(clienteAtual.validadeCnh, dados.dataRetirada)) {
         throw new Error("A CNH do cliente estará vencida na data de retirada.");
       }
       if (dados.kmRetirada < veiculoAtual.kmRodado) {
@@ -246,7 +252,7 @@ export function LocacaoList() {
       if (dados.dataDevolucaoReal > dataLocalHoje()) {
         throw new Error("A data da devolução não pode ser futura.");
       }
-      if (dados.kmDevolucao < locacaoAtual.kmRetirada) {
+      if (!quilometragemDevolucaoValida(locacaoAtual.kmRetirada, dados.kmDevolucao)) {
         throw new Error(`A quilometragem precisa ser igual ou maior que ${locacaoAtual.kmRetirada} km.`);
       }
 

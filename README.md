@@ -1,22 +1,29 @@
 # Sistema de Locação de Veículos
 
-Aplicação web de laboratório feita com React, TypeScript, Bootstrap e JSON Server.
+Aplicação web desenvolvida para organizar uma locadora de veículos. O sistema reúne os cadastros da frota e dos clientes, acompanha as locações do início à devolução e registra os pagamentos.
 
-O sistema organiza os cadastros da frota e dos clientes, registra o ciclo das locações, controla pagamentos e emite nota fiscal após a devolução do veículo.
+## Tecnologias
+
+- React e TypeScript
+- Vite
+- Bootstrap
+- React Router
+- JSON Server
 
 ## Requisitos
 
-- Node.js e npm instalados
+- Node.js instalado
+- npm
 
 ## Como executar
 
-No terminal, dentro desta pasta:
+Na pasta do projeto, instale as dependências:
 
 ```bash
 npm install
 ```
 
-Em um terminal, inicie a API simulada:
+Abra um terminal e inicie a API local:
 
 ```bash
 npm run server
@@ -28,23 +35,77 @@ Em outro terminal, inicie a aplicação:
 npm run dev
 ```
 
-O Vite informa o endereço local no terminal. A API fica em `http://localhost:3001`.
+Abra no navegador o endereço informado pelo Vite, normalmente `http://localhost:5173`. O JSON Server fica disponível em `http://localhost:3001` e usa os dados do arquivo `db.json`.
 
-## Organização
+Para executar os testes automatizados:
 
-- `src/components`: componentes reutilizáveis da interface
-- `src/models`: interfaces e tipos das entidades
-- `src/pages`: páginas por funcionalidade
-- `src/service`: comunicação tipada com a API
-- `db.json`: dados usados pelo JSON Server
+```bash
+npm test
+```
+
+Para gerar a versão de produção:
+
+```bash
+npm run build
+```
 
 ## Funcionalidades
 
-- Cadastros de marcas, categorias, modelos, veículos, manutenções e clientes
-- Início de locações com contrato e vistoria de retirada
-- Registro de devolução com vistoria, atualização da quilometragem e valor final
-- Consulta dos detalhes da locação, incluindo contrato, vistorias e pagamentos
-- Registro de pagamentos e emissão de nota fiscal para locações finalizadas
+- Cadastro, edição e exclusão de marcas, categorias, modelos, veículos, clientes e manutenções
+- Consulta da frota e do histórico de manutenção dos veículos
+- Abertura e acompanhamento de locações, com filtros por situação e cliente
+- Registro do contrato e da vistoria de retirada
+- Registro da devolução, vistoria, quilometragem e valor final
+- Lançamento e consulta de pagamentos
+- Emissão de nota fiscal após a finalização da locação
+
+## Organização do projeto
+
+- `src/components`: componentes reutilizados nas telas
+- `src/models`: tipos e modelos das entidades
+- `src/pages`: telas organizadas por funcionalidade
+- `src/service`: comunicação com a API do JSON Server
+- `src/utils`: regras e funções auxiliares
+- `db.json`: dados locais usados pelo JSON Server
+- `tests`: testes das regras de locação e dos requisitos do projeto
+
+## Telas do sistema
+
+### Início
+
+![Painel inicial da locadora](docs/screenshots/inicio.png)
+
+### Marcas
+
+![Cadastro de marcas](docs/screenshots/marcas.png)
+
+### Categorias
+
+![Cadastro de categorias](docs/screenshots/categorias.png)
+
+### Modelos
+
+![Cadastro de modelos](docs/screenshots/modelos.png)
+
+### Veículos
+
+![Cadastro e consulta de veículos](docs/screenshots/veiculos.png)
+
+### Manutenções
+
+![Histórico de manutenções](docs/screenshots/manutencoes.png)
+
+### Clientes
+
+![Cadastro de clientes](docs/screenshots/clientes.png)
+
+### Locações
+
+![Consulta de locações](docs/screenshots/locacoes.png)
+
+### Pagamentos
+
+![Consulta de pagamentos](docs/screenshots/pagamentos.png)
 
 ## Autoria
 

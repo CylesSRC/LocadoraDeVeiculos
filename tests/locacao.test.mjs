@@ -8,6 +8,13 @@ import {
 } from "../src/utils/locacao.ts";
 import { calcularSaldoDisponivel, locacaoPodeReceberPagamento, ultrapassaSaldoPagamento } from "../src/utils/pagamento.ts";
 import { normalizarIdentificadores } from "../src/utils/identificadores.ts";
+import {
+  cnhValidaNaRetirada,
+  devolucaoPrevistaValida,
+  podeEmitirNotaFiscal,
+  quilometragemDevolucaoValida,
+  veiculoPodeSerLocado,
+} from "../src/utils/regrasLocacao.ts";
 
 test("calcula as diárias entre a retirada e a devolução prevista", () => {
   assert.equal(calcularDiarias("2026-11-28", "2026-12-01"), 3);
@@ -28,6 +35,38 @@ test("retorna zero para datas inválidas ou intervalos impossíveis", () => {
   assert.equal(calcularDiarias("2026-02-30", "2026-03-01"), 0);
   assert.equal(calcularDiariasNaDevolucao("2026-11-29", "2026-11-28"), 0);
   assert.equal(calcularValorFinalLocacao("2026-11-28", "2026-11-29", -10), 0);
+});
+
+test("RN01 e RF07: não permite locar veículo ocupado ou em manutenção", () => {
+  assert.equal(veiculoPodeSerLocado("DISPONIVEL", false), true);
+  assert.equal(veiculoPodeSerLocado("DISPONIVEL", true), false);
+  assert.equal(veiculoPodeSerLocado("EM_MANUTENCAO", false), false);
+});
+
+test("RN02: a devolução prevista precisa ser posterior à retirada", () => {
+  assert.equal(devolucaoPrevistaValida("2026-11-28", "2026-11-29"), true);
+  assert.equal(devolucaoPrevistaValida("2026-11-28", "2026-11-28"), false);
+  assert.equal(devolucaoPrevistaValida("2026-11-29", "2026-11-28"), false);
+});
+
+test("RN03: a CNH deve estar válida na data da retirada", () => {
+  assert.equal(cnhValidaNaRetirada("2026-11-28", "2026-11-28"), true);
+  assert.equal(cnhValidaNaRetirada("2026-11-27", "2026-11-28"), false);
+  assert.equal(cnhValidaNaRetirada("", "2026-11-28"), false);
+});
+
+test("RN04: o km da devolução não pode ser menor que o km da retirada", () => {
+  assert.equal(quilometragemDevolucaoValida(15000, 15000), true);
+  assert.equal(quilometragemDevolucaoValida(15000, 15001), true);
+  assert.equal(quilometragemDevolucaoValida(15000, 14999), false);
+  assert.equal(quilometragemDevolucaoValida(15000, 15000.5), false);
+});
+
+test("RN05 e RF13: nota fiscal só pode ser emitida uma vez após finalizar", () => {
+  assert.equal(podeEmitirNotaFiscal("ABERTA", false), false);
+  assert.equal(podeEmitirNotaFiscal("FINALIZADA", false), true);
+  assert.equal(podeEmitirNotaFiscal("FINALIZADA", true), false);
+  assert.equal(podeEmitirNotaFiscal("CANCELADA", false), false);
 });
 
 test("calcula o saldo considerando pagamentos pendentes e pagos, mas ignora estornos", () => {

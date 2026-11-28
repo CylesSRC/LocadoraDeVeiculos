@@ -10,6 +10,7 @@ import type { Modelo } from "../../models/Modelo";
 import type { NivelCombustivel } from "../../models/Vistoria";
 import type { Veiculo } from "../../models/Veiculo";
 import { calcularDiarias, calcularValorLocacao } from "../../utils/locacao";
+import { cnhValidaNaRetirada, devolucaoPrevistaValida } from "../../utils/regrasLocacao";
 
 export interface DadosNovaLocacao {
   clienteId: string;
@@ -84,7 +85,7 @@ export function LocacaoForm({
   const diarias = calcularDiarias(dataRetirada, dataDevolucaoPrevista);
   const valorTotal = calcularValorLocacao(dataRetirada, dataDevolucaoPrevista, valorDiaria);
   const cnhVencidaNaRetirada = Boolean(
-    clienteSelecionado && clienteSelecionado.validadeCnh < dataRetirada,
+    clienteSelecionado && !cnhValidaNaRetirada(clienteSelecionado.validadeCnh, dataRetirada),
   );
 
   const opcoesCliente = clientes.map((cliente) => ({
@@ -110,7 +111,7 @@ export function LocacaoForm({
     if (!clienteId) novosErros.clienteId = "Selecione um cliente.";
     if (!veiculoId) novosErros.veiculoId = "Selecione um veículo disponível.";
     if (!dataRetirada) novosErros.dataRetirada = "Informe a data de retirada.";
-    if (calcularDiarias(dataRetirada, dataDevolucaoPrevista) === 0) {
+    if (!devolucaoPrevistaValida(dataRetirada, dataDevolucaoPrevista)) {
       novosErros.dataDevolucaoPrevista = "A devolução prevista deve ser depois da retirada.";
     }
     if (!Number.isInteger(quilometragem) || quilometragem < 0) {
@@ -118,7 +119,7 @@ export function LocacaoForm({
     } else if (veiculoSelecionado && quilometragem < veiculoSelecionado.kmRodado) {
       novosErros.kmRetirada = `A quilometragem deve ser igual ou maior que ${veiculoSelecionado.kmRodado} km.`;
     }
-    if (clienteSelecionado && clienteSelecionado.validadeCnh < dataRetirada) {
+    if (clienteSelecionado && !cnhValidaNaRetirada(clienteSelecionado.validadeCnh, dataRetirada)) {
       novosErros.clienteId = "A CNH do cliente estará vencida na data de retirada.";
     }
     if (!categoriaSelecionada) {

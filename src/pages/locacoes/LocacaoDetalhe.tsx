@@ -24,6 +24,7 @@ import { notaFiscalService } from "../../service/notaFiscalService";
 import { pagamentoService } from "../../service/pagamentoService";
 import { veiculoService } from "../../service/veiculoService";
 import { vistoriaService } from "../../service/vistoriaService";
+import { podeEmitirNotaFiscal } from "../../utils/regrasLocacao";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };
 
@@ -134,12 +135,12 @@ export function LocacaoDetalhe() {
         locacaoService.buscarPorId(id),
         notaFiscalService.listar(),
       ]);
-      if (locacaoAtual.status !== "FINALIZADA") {
+      if (!podeEmitirNotaFiscal(locacaoAtual.status, false)) {
         throw new Error("A nota fiscal só pode ser emitida depois da finalização da locação.");
       }
 
       const notaExistente = notasExistentes.find((item) => item.locacaoId === id);
-      if (notaExistente) {
+      if (!podeEmitirNotaFiscal(locacaoAtual.status, Boolean(notaExistente))) {
         setNotaFiscal(notaExistente);
         setAviso({ tipo: "info", texto: "Esta locação já tem uma nota fiscal." });
         return;
@@ -268,7 +269,7 @@ export function LocacaoDetalhe() {
                 <dt className="col-sm-4">Emissão</dt><dd className="col-sm-8">{formatarData(notaFiscal.dataEmissao)}</dd>
                 <dt className="col-sm-4">Valor</dt><dd className="col-sm-8">{formatadorMoeda.format(notaFiscal.valor)}</dd>
               </dl>
-            ) : locacao.status === "FINALIZADA" ? (
+            ) : podeEmitirNotaFiscal(locacao.status, Boolean(notaFiscal)) ? (
               <>
                 <p className="text-secondary">Esta locação finalizada ainda não tem nota fiscal.</p>
                 <Button
