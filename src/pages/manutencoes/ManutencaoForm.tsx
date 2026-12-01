@@ -4,7 +4,12 @@ import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { Select } from "../../components/Select";
 import { TextArea } from "../../components/TextArea";
-import type { Manutencao, SituacaoManutencao } from "../../models/Manutencao";
+import {
+  tipoServicoManutencaoFormatado,
+  type Manutencao,
+  type SituacaoManutencao,
+  type TipoServicoManutencao,
+} from "../../models/Manutencao";
 import type { Modelo } from "../../models/Modelo";
 import type { Veiculo } from "../../models/Veiculo";
 
@@ -14,6 +19,9 @@ const opcoesSituacao: { value: string; label: string }[] = [
   { value: "EM_ANDAMENTO", label: "Em andamento" },
   { value: "CONCLUIDA", label: "Concluída" },
 ];
+
+const opcoesTipoServico = Object.entries(tipoServicoManutencaoFormatado)
+  .map(([value, label]) => ({ value, label }));
 
 function dataLocalHoje() {
   const hoje = new Date();
@@ -42,7 +50,13 @@ export function ManutencaoForm({
   const [dataConclusao, setDataConclusao] = useState(
     manutencao?.dataConclusao ?? (manutencao && manutencao.situacao !== "EM_ANDAMENTO" ? manutencao.data : dataLocalHoje()),
   );
+  const [tipoServico, setTipoServico] = useState<TipoServicoManutencao>(
+    manutencao?.tipoServico ?? (manutencao ? "OUTRO" : "ROTINA"),
+  );
   const [descricao, setDescricao] = useState(manutencao?.descricao ?? "");
+  const [detalhesAberto, setDetalhesAberto] = useState(
+    Boolean(manutencao?.descricao) || manutencao?.tipoServico === "BATIDA_AVARIA",
+  );
   const [valor, setValor] = useState(manutencao?.valor.toString() ?? "0");
   const [veiculoId, setVeiculoId] = useState(manutencao?.veiculoId ?? "");
   const [erros, setErros] = useState<Record<string, string>>({});
@@ -72,7 +86,10 @@ export function ManutencaoForm({
     if (situacao === "CONCLUIDA" && data && dataConclusao < data) {
       novosErros.dataConclusao = "A conclusão não pode ser anterior ao início da manutenção.";
     }
-    if (!descricaoLimpa) novosErros.descricao = "Descreva o serviço realizado.";
+    if (tipoServico === "BATIDA_AVARIA" && !descricaoLimpa) {
+      novosErros.descricao = "Descreva o que aconteceu com o veículo.";
+      setDetalhesAberto(true);
+    }
     if (!Number.isFinite(valorNumerico) || valorNumerico < 0) {
       novosErros.valor = "Informe um valor válido, igual ou maior que zero.";
     }
@@ -87,6 +104,7 @@ export function ManutencaoForm({
         data,
         dataConclusao: situacao === "CONCLUIDA" ? dataConclusao : undefined,
         situacao,
+        tipoServico,
         descricao: descricaoLimpa,
         valor: valorNumerico,
         veiculoId,
@@ -161,15 +179,47 @@ export function ManutencaoForm({
           onChange={setDataConclusao}
         />
       )}
-      <TextArea
-        label="Descrição do serviço"
-        name="descricao"
-        value={descricao}
-        rows={3}
-        placeholder="Ex.: troca de óleo e filtros"
-        error={erros.descricao}
-        onChange={setDescricao}
+      <Select
+        label="Tipo de serviço"
+        name="tipoServico"
+        value={tipoServico}
+        options={opcoesTipoServico}
+        required
+        onChange={(valorSelecionado) => {
+          const tipoSelecionado = valorSelecionado as TipoServicoManutencao;
+          setTipoServico(tipoSelecionado);
+          if (tipoSelecionado === "BATIDA_AVARIA") setDetalhesAberto(true);
+          if (tipoSelecionado !== "BATIDA_AVARIA") {
+            setErros((errosAtuais) => ({ ...errosAtuais, descricao: "" }));
+          }
+        }}
       />
+      <div className="mb-3">
+        <button
+          className="btn btn-link p-0 text-decoration-none"
+          type="button"
+          aria-expanded={detalhesAberto}
+          onClick={() => setDetalhesAberto((aberto) => !aberto)}
+        >
+          {detalhesAberto ? "Ocultar detalhes" : "Adicionar detalhes"}
+        </button>
+        {tipoServico === "BATIDA_AVARIA" && (
+          <span className="small text-secondary ms-2">Descreva a ocorrência.</span>
+        )}
+      </div>
+      {detalhesAberto && (
+        <TextArea
+          label={tipoServico === "BATIDA_AVARIA" ? "O que aconteceu com o veículo?" : "Detalhes do serviço"}
+          name="descricao"
+          value={descricao}
+          rows={3}
+          placeholder={tipoServico === "BATIDA_AVARIA"
+            ? "Informe como ocorreu e quais partes foram danificadas"
+            : "Ex.: troca de óleo e filtros"}
+          error={erros.descricao}
+          onChange={setDescricao}
+        />
+      )}
       <Input
         label="Valor da manutenção"
         name="valor"

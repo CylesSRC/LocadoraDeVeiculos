@@ -183,7 +183,7 @@ export function LocacaoList() {
 
       contratoCriado = await contratoService.criar({
         numero: `CTR-${locacaoCriada.id}`,
-        dataEmissao: new Date().toISOString(),
+        dataEmissao: dataLocalHoje(),
         termos: `Locação do veículo ${veiculoAtual.placa}, com retirada em ${formatarData(dados.dataRetirada)} e devolução prevista para ${formatarData(dados.dataDevolucaoPrevista)}. A vistoria de retirada registra as condições do veículo no início da locação.`,
         locacaoId: locacaoCriada.id,
       });

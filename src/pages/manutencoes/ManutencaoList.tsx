@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 import { AlertMessage } from "../../components/AlertMessage";
 import { Button } from "../../components/Button";
+import { Input } from "../../components/Input";
 import { Modal } from "../../components/Modal";
+import { Select } from "../../components/Select";
 import { Table, type TableColumn } from "../../components/Table";
 import type { Locacao } from "../../models/Locacao";
-import type { Manutencao, SituacaoManutencao } from "../../models/Manutencao";
+import {
+  tipoServicoManutencaoFormatado,
+  type Manutencao,
+  type SituacaoManutencao,
+} from "../../models/Manutencao";
 import type { Modelo } from "../../models/Modelo";
 import type { Veiculo } from "../../models/Veiculo";
 import { locacaoService } from "../../service/locacaoService";
@@ -34,6 +40,10 @@ function dataLocalHoje() {
   return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
 }
 
+function normalizarBusca(valor: string) {
+  return valor.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+}
+
 export function ManutencaoList() {
   const [manutencoes, setManutencoes] = useState<Manutencao[]>([]);
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
@@ -43,7 +53,26 @@ export function ManutencaoList() {
   const [manutencaoEmEdicao, setManutencaoEmEdicao] = useState<Manutencao | undefined>();
   const [manutencaoParaExcluir, setManutencaoParaExcluir] = useState<Manutencao | undefined>();
   const [concluindoManutencaoId, setConcluindoManutencaoId] = useState("");
+  const [busca, setBusca] = useState("");
+  const [filtroTipoServico, setFiltroTipoServico] = useState("");
+  const [filtroSituacao, setFiltroSituacao] = useState("");
   const [aviso, setAviso] = useState<Aviso | undefined>();
+
+  const termoBusca = normalizarBusca(busca.trim());
+  const manutencoesFiltradas = manutencoes.filter((manutencao) => {
+    const veiculo = veiculos.find((item) => item.id === manutencao.veiculoId);
+    const tipoServico = manutencao.tipoServico ?? "OUTRO";
+    const textoPesquisavel = normalizarBusca([
+      veiculo?.placa ?? "",
+      manutencao.descricao,
+      tipoServicoManutencaoFormatado[tipoServico],
+    ].join(" "));
+    const correspondeBusca = !termoBusca || textoPesquisavel.includes(termoBusca);
+    const correspondeTipo = !filtroTipoServico || tipoServico === filtroTipoServico;
+    const correspondeSituacao = !filtroSituacao || situacaoDaManutencao(manutencao) === filtroSituacao;
+
+    return correspondeBusca && correspondeTipo && correspondeSituacao;
+  });
 
   const colunas: TableColumn<Manutencao>[] = [
     {
@@ -68,7 +97,16 @@ export function ManutencaoList() {
         return `${veiculo.placa}${modelo ? ` · ${modelo.nome}` : ""}`;
       },
     },
-    { key: "descricao", title: "Serviço" },
+    {
+      key: "tipoServico",
+      title: "Serviço",
+      render: (manutencao) => tipoServicoManutencaoFormatado[manutencao.tipoServico ?? "OUTRO"],
+    },
+    {
+      key: "descricao",
+      title: "Detalhes",
+      render: (manutencao) => manutencao.descricao || "—",
+    },
     {
       key: "situacao",
       title: "Situação",
@@ -304,14 +342,71 @@ export function ManutencaoList() {
         <AlertMessage type="info" message="Cadastre um veículo antes de registrar manutenções." />
       )}
 
+      <section className="card shadow-sm mb-3">
+        <div className="card-body">
+          <div className="row g-3 align-items-end">
+            <div className="col-12 col-lg-6">
+              <Input
+                label="Buscar por placa ou serviço"
+                name="buscaManutencao"
+                value={busca}
+                placeholder="Digite a placa ou um detalhe do serviço"
+                onChange={setBusca}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3">
+              <Select
+                label="Tipo de serviço"
+                name="filtroTipoManutencao"
+                value={filtroTipoServico}
+                options={Object.entries(tipoServicoManutencaoFormatado).map(([value, label]) => ({ value, label }))}
+                placeholder="Todos os tipos"
+                onChange={setFiltroTipoServico}
+              />
+            </div>
+            <div className="col-12 col-md-6 col-lg-3">
+              <Select
+                label="Situação"
+                name="filtroSituacaoManutencao"
+                value={filtroSituacao}
+                options={[
+                  { value: "EM_ANDAMENTO", label: "Em andamento" },
+                  { value: "CONCLUIDA", label: "Concluída" },
+                ]}
+                placeholder="Todas as situações"
+                onChange={setFiltroSituacao}
+              />
+            </div>
+          </div>
+          <div className="d-flex justify-content-end">
+            <Button
+              label="Limpar filtros"
+              variant="outline-primary"
+              disabled={!busca && !filtroTipoServico && !filtroSituacao}
+              onClick={() => {
+                setBusca("");
+                setFiltroTipoServico("");
+                setFiltroSituacao("");
+              }}
+            />
+          </div>
+        </div>
+      </section>
+
       <section className="card shadow-sm">
         <div className="card-body p-0">
           {carregando ? (
             <p className="text-secondary text-center py-5 mb-0">Carregando histórico...</p>
+          ) : manutencoesFiltradas.length === 0 ? (
+            <p className="text-secondary text-center py-5 mb-0">
+              {manutencoes.length === 0
+                ? "Nenhuma manutenção registrada."
+                : "Nenhuma manutenção corresponde aos filtros aplicados."}
+            </p>
           ) : (
             <Table
               columns={colunas}
-              data={manutencoes}
+              data={manutencoesFiltradas}
               getRowKey={(manutencao) => manutencao.id ?? `${manutencao.veiculoId}-${manutencao.data}`}
               renderActions={(manutencao) => situacaoDaManutencao(manutencao) === "EM_ANDAMENTO" ? (
                 <Button

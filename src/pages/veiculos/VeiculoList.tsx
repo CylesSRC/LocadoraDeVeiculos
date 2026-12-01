@@ -3,7 +3,7 @@ import { AlertMessage } from "../../components/AlertMessage";
 import { Button } from "../../components/Button";
 import { Modal } from "../../components/Modal";
 import { Table, type TableColumn } from "../../components/Table";
-import type { Manutencao } from "../../models/Manutencao";
+import { tipoServicoManutencaoFormatado, type Manutencao } from "../../models/Manutencao";
 import type { Locacao } from "../../models/Locacao";
 import type { Marca } from "../../models/Marca";
 import type { Modelo } from "../../models/Modelo";
@@ -287,7 +287,12 @@ export function VeiculoList() {
             <Table
               columns={[
                 { key: "data", title: "Data" },
-                { key: "descricao", title: "Serviço" },
+                {
+                  key: "tipoServico",
+                  title: "Serviço",
+                  render: (manutencao) => tipoServicoManutencaoFormatado[manutencao.tipoServico ?? "OUTRO"],
+                },
+                { key: "descricao", title: "Detalhes", render: (manutencao) => manutencao.descricao || "—" },
                 { key: "valor", title: "Valor", render: (manutencao) => formatadorMoeda.format(manutencao.valor) },
               ]}
               data={historico}
