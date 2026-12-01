@@ -7,6 +7,12 @@ import type { Cliente } from "../../models/Cliente";
 import type { Locacao } from "../../models/Locacao";
 import { clienteService } from "../../service/clienteService";
 import { locacaoService } from "../../service/locacaoService";
+import {
+  existeIdentificadorDuplicado,
+  existeRegistroVinculado,
+  normalizarCnh,
+  normalizarCpf,
+} from "../../utils/regrasCadastro";
 import { ClienteForm, type DadosCliente } from "./ClienteForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };
@@ -90,15 +96,23 @@ export function ClienteList() {
   }
 
   async function salvarCliente(dados: DadosCliente) {
-    const cpfNormalizado = dados.cpf.replace(/\D/g, "");
-    const cnhNormalizada = dados.cnh.trim().toUpperCase().replace(/\s+/g, "");
-    const outrosClientes = clientes.filter((cliente) => cliente.id !== clienteEmEdicao?.id);
-
-    if (outrosClientes.some((cliente) => cliente.cpf.replace(/\D/g, "") === cpfNormalizado)) {
+    if (existeIdentificadorDuplicado(
+      clientes,
+      clienteEmEdicao?.id,
+      dados.cpf,
+      (cliente) => cliente.cpf,
+      normalizarCpf,
+    )) {
       setAviso({ tipo: "warning", texto: "Já existe um cliente cadastrado com este CPF." });
       throw new Error("CPF já cadastrado");
     }
-    if (outrosClientes.some((cliente) => cliente.cnh.trim().toUpperCase().replace(/\s+/g, "") === cnhNormalizada)) {
+    if (existeIdentificadorDuplicado(
+      clientes,
+      clienteEmEdicao?.id,
+      dados.cnh,
+      (cliente) => cliente.cnh,
+      normalizarCnh,
+    )) {
       setAviso({ tipo: "warning", texto: "Já existe um cliente cadastrado com esta CNH." });
       throw new Error("CNH já cadastrada");
     }
@@ -124,7 +138,10 @@ export function ClienteList() {
 
     try {
       const todasLocacoes: Locacao[] = await locacaoService.listar();
-      const possuiLocacoes = todasLocacoes.some((locacao) => locacao.clienteId === cliente.id);
+      const possuiLocacoes = existeRegistroVinculado(
+        todasLocacoes,
+        (locacao) => locacao.clienteId === cliente.id,
+      );
 
       if (possuiLocacoes) {
         setAviso({

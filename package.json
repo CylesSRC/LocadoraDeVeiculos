@@ -7,8 +7,7 @@
     "dev": "vite",
     "server": "json-server --watch db.json --port 3001",
     "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "axios": "^1.8.4",

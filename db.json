@@ -11,6 +11,10 @@
     {
       "id": "3",
       "nome": "Chevrolet"
+    },
+    {
+      "nome": "Tesla",
+      "id": "FSeypUs"
     }
   ],
   "categorias": [
@@ -28,6 +32,11 @@
       "id": "3",
       "nome": "SUV",
       "valorLocacao": 280
+    },
+    {
+      "nome": "MegaVelozes",
+      "valorLocacao": 600,
+      "id": "riXU-eN"
     }
   ],
   "modelos": [
@@ -51,51 +60,79 @@
       "ano": 2024,
       "marcaId": "3",
       "categoriaId": "3"
+    },
+    {
+      "nome": "Tesla21",
+      "ano": 2026,
+      "marcaId": "FSeypUs",
+      "categoriaId": "riXU-eN",
+      "id": "2az0ZhC"
     }
   ],
   "veiculos": [
     {
-      "id": "1",
       "chassi": "TESTE0000000000001",
       "placa": "ABC1D23",
       "anoFabricacao": 2024,
       "cor": "Prata",
-      "kmRodado": 15000,
+      "kmRodado": 15100,
       "modeloId": "1",
-      "situacao": "DISPONIVEL"
+      "situacao": "DISPONIVEL",
+      "id": "1"
     },
     {
-      "id": "2",
       "chassi": "TESTE0000000000002",
       "placa": "DEF4G56",
       "anoFabricacao": 2023,
       "cor": "Branco",
-      "kmRodado": 22000,
+      "kmRodado": 22021,
       "modeloId": "2",
-      "situacao": "DISPONIVEL"
+      "situacao": "DISPONIVEL",
+      "id": "2"
     },
     {
-      "id": "3",
       "chassi": "TESTE0000000000003",
       "placa": "HIJ7K89",
       "anoFabricacao": 2024,
       "cor": "Azul",
-      "kmRodado": 8000,
+      "kmRodado": 8500,
       "modeloId": "3",
-      "situacao": "DISPONIVEL"
+      "situacao": "DISPONIVEL",
+      "id": "3"
     },
     {
-      "chassi": "TESTE0000000000004",
-      "placa": "ABC1D25",
+      "chassi": "TESTE0000000000005",
+      "placa": "ABC1235",
       "anoFabricacao": 2026,
       "cor": "cinza",
-      "kmRodado": 0,
-      "modeloId": "2",
+      "kmRodado": 10011,
+      "modeloId": "2az0ZhC",
       "situacao": "DISPONIVEL",
-      "id": "GDK3IGx"
+      "id": "v2UqEmX"
     }
   ],
-  "manutencoes": [],
+  "manutencoes": [
+    {
+      "data": "2026-11-30",
+      "dataConclusao": "2026-11-30",
+      "situacao": "CONCLUIDA",
+      "tipoServico": "ROTINA",
+      "descricao": "",
+      "valor": 1000,
+      "veiculoId": "1",
+      "id": 1
+    },
+    {
+      "data": "2026-11-30",
+      "situacao": "CONCLUIDA",
+      "tipoServico": "PNEU",
+      "descricao": "",
+      "valor": 300,
+      "veiculoId": "2",
+      "id": 2,
+      "dataConclusao": "2026-11-30"
+    }
+  ],
   "clientes": [
     {
       "id": "1",
@@ -126,11 +163,577 @@
       "telefone": "11900000003",
       "email": "carla@example.com",
       "endereco": "Rua Três, 300"
+    },
+    {
+      "nome": "gabriel",
+      "cpf": "01211231256",
+      "cnh": "0631653102501361",
+      "validadeCnh": "2027-03-26",
+      "telefone": "1111111111111",
+      "email": "gabriel@exemplo.com",
+      "endereco": "sadasd",
+      "id": "bjFEBIC"
     }
   ],
-  "locacoes": [],
-  "contratos": [],
-  "vistorias": [],
-  "pagamentos": [],
-  "notasFiscais": []
+  "locacoes": [
+    {
+      "clienteId": "1",
+      "veiculoId": "1",
+      "dataRetirada": "2026-11-28",
+      "dataDevolucaoPrevista": "2026-12-23",
+      "dataDevolucaoReal": "2026-11-28",
+      "kmRetirada": 15000,
+      "kmDevolucao": 15100,
+      "valorTotal": 180,
+      "status": "FINALIZADA",
+      "id": 1
+    },
+    {
+      "clienteId": "2",
+      "veiculoId": "3",
+      "dataRetirada": "2026-11-28",
+      "dataDevolucaoPrevista": "2026-12-02",
+      "dataDevolucaoReal": "2026-11-28",
+      "kmRetirada": 8000,
+      "kmDevolucao": 8200,
+      "valorTotal": 280,
+      "status": "FINALIZADA",
+      "id": 2
+    },
+    {
+      "clienteId": "3",
+      "veiculoId": "3",
+      "dataRetirada": "2026-11-28",
+      "dataDevolucaoPrevista": "2026-12-05",
+      "dataDevolucaoReal": "2026-11-28",
+      "kmRetirada": 8200,
+      "kmDevolucao": 8500,
+      "valorTotal": 280,
+      "status": "FINALIZADA",
+      "id": 3
+    },
+    {
+      "clienteId": "1",
+      "veiculoId": "2",
+      "dataRetirada": "2026-11-29",
+      "dataDevolucaoPrevista": "2026-12-01",
+      "dataDevolucaoReal": "2026-11-29",
+      "kmRetirada": 22000,
+      "kmDevolucao": 22021,
+      "valorTotal": 120,
+      "status": "FINALIZADA",
+      "id": 4
+    },
+    {
+      "clienteId": "1",
+      "veiculoId": "2",
+      "dataRetirada": "2026-11-29",
+      "dataDevolucaoPrevista": "2027-01-13",
+      "dataDevolucaoReal": "2026-11-29",
+      "kmRetirada": 22021,
+      "kmDevolucao": 22021,
+      "valorTotal": 120,
+      "status": "FINALIZADA",
+      "id": 5
+    },
+    {
+      "clienteId": "2",
+      "veiculoId": "3",
+      "dataRetirada": "2026-11-29",
+      "dataDevolucaoPrevista": "2026-11-30",
+      "dataDevolucaoReal": "2026-11-29",
+      "kmRetirada": 8500,
+      "kmDevolucao": 8500,
+      "valorTotal": 280,
+      "status": "FINALIZADA",
+      "id": 6
+    },
+    {
+      "clienteId": "3",
+      "veiculoId": "3",
+      "dataRetirada": "2026-11-29",
+      "dataDevolucaoPrevista": "2026-11-30",
+      "dataDevolucaoReal": "2026-11-29",
+      "kmRetirada": 8500,
+      "kmDevolucao": 8500,
+      "valorTotal": 280,
+      "status": "FINALIZADA",
+      "id": 7
+    },
+    {
+      "clienteId": "3",
+      "veiculoId": "v2UqEmX",
+      "dataRetirada": "2026-11-29",
+      "dataDevolucaoPrevista": "2026-11-30",
+      "dataDevolucaoReal": "2026-11-30",
+      "kmRetirada": 10000,
+      "kmDevolucao": 10011,
+      "valorTotal": 600,
+      "status": "FINALIZADA",
+      "id": 8
+    },
+    {
+      "clienteId": "bjFEBIC",
+      "veiculoId": "1",
+      "dataRetirada": "2026-11-30",
+      "dataDevolucaoPrevista": "2026-12-01",
+      "dataDevolucaoReal": "2026-11-30",
+      "kmRetirada": 15100,
+      "kmDevolucao": 15100,
+      "valorTotal": 180,
+      "status": "FINALIZADA",
+      "id": 9
+    },
+    {
+      "clienteId": "1",
+      "veiculoId": "2",
+      "dataRetirada": "2026-11-30",
+      "dataDevolucaoPrevista": "2026-12-01",
+      "dataDevolucaoReal": "2026-11-30",
+      "kmRetirada": 22021,
+      "kmDevolucao": 22021,
+      "valorTotal": 120,
+      "status": "FINALIZADA",
+      "id": 10
+    },
+    {
+      "clienteId": "3",
+      "veiculoId": "2",
+      "dataRetirada": "2026-11-30",
+      "dataDevolucaoPrevista": "2026-12-01",
+      "dataDevolucaoReal": "2026-11-30",
+      "kmRetirada": 22021,
+      "kmDevolucao": 22021,
+      "valorTotal": 120,
+      "status": "FINALIZADA",
+      "id": 11
+    }
+  ],
+  "contratos": [
+    {
+      "numero": "CTR-1",
+      "dataEmissao": "2026-11-28T14:56:28.926Z",
+      "termos": "Locação do veículo ABC1D23, com retirada em 28/11/2026 e devolução prevista para 23/12/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": 1,
+      "id": 1
+    },
+    {
+      "numero": "CTR-2",
+      "dataEmissao": "2026-11-28T15:14:56.980Z",
+      "termos": "Locação do veículo HIJ7K89, com retirada em 28/11/2026 e devolução prevista para 02/12/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "2",
+      "id": 2
+    },
+    {
+      "numero": "CTR-3",
+      "dataEmissao": "2026-11-28T15:43:00.413Z",
+      "termos": "Locação do veículo HIJ7K89, com retirada em 28/11/2026 e devolução prevista para 05/12/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "3",
+      "id": 3
+    },
+    {
+      "numero": "CTR-4",
+      "dataEmissao": "2026-11-30T00:28:18.853Z",
+      "termos": "Locação do veículo DEF4G56, com retirada em 29/11/2026 e devolução prevista para 01/12/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "4",
+      "id": 4
+    },
+    {
+      "numero": "CTR-5",
+      "dataEmissao": "2026-11-30T00:29:42.788Z",
+      "termos": "Locação do veículo DEF4G56, com retirada em 29/11/2026 e devolução prevista para 13/01/2027. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "5",
+      "id": 5
+    },
+    {
+      "numero": "CTR-6",
+      "dataEmissao": "2026-11-30T00:38:02.848Z",
+      "termos": "Locação do veículo HIJ7K89, com retirada em 29/11/2026 e devolução prevista para 30/11/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "6",
+      "id": 6
+    },
+    {
+      "numero": "CTR-7",
+      "dataEmissao": "2026-11-30T00:38:30.513Z",
+      "termos": "Locação do veículo HIJ7K89, com retirada em 29/11/2026 e devolução prevista para 30/11/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "7",
+      "id": 7
+    },
+    {
+      "numero": "CTR-8",
+      "dataEmissao": "2026-11-30T00:48:20.030Z",
+      "termos": "Locação do veículo ABC1235, com retirada em 29/11/2026 e devolução prevista para 30/11/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "8",
+      "id": 8
+    },
+    {
+      "numero": "CTR-9",
+      "dataEmissao": "2026-12-01T00:10:15.244Z",
+      "termos": "Locação do veículo ABC1D23, com retirada em 30/11/2026 e devolução prevista para 01/12/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "9",
+      "id": 9
+    },
+    {
+      "numero": "CTR-10",
+      "dataEmissao": "2026-12-01T00:14:01.776Z",
+      "termos": "Locação do veículo DEF4G56, com retirada em 30/11/2026 e devolução prevista para 01/12/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "10",
+      "id": 10
+    },
+    {
+      "numero": "CTR-11",
+      "dataEmissao": "2026-12-01T00:31:52.413Z",
+      "termos": "Locação do veículo DEF4G56, com retirada em 30/11/2026 e devolução prevista para 01/12/2026. A vistoria de retirada registra as condições do veículo no início da locação.",
+      "locacaoId": "11",
+      "id": 11
+    }
+  ],
+  "vistorias": [
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-28",
+      "km": 15000,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": 1,
+      "id": 1
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-28",
+      "km": 15100,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "1",
+      "id": 2
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-28",
+      "km": 8000,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "2",
+      "id": 3
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-28",
+      "km": 8200,
+      "nivelCombustivel": "TRES_QUARTOS",
+      "observacoes": "",
+      "locacaoId": "2",
+      "id": 4
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-28",
+      "km": 8200,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "3",
+      "id": 5
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-28",
+      "km": 8500,
+      "nivelCombustivel": "UM_QUARTO",
+      "observacoes": "",
+      "locacaoId": "3",
+      "id": 6
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-29",
+      "km": 22000,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "4",
+      "id": 7
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-29",
+      "km": 22021,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "4",
+      "id": 8
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-29",
+      "km": 22021,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "5",
+      "id": 9
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-29",
+      "km": 22021,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "5",
+      "id": 10
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-29",
+      "km": 8500,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "6",
+      "id": 11
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-29",
+      "km": 8500,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "6",
+      "id": 12
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-29",
+      "km": 8500,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "7",
+      "id": 13
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-29",
+      "km": 8500,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "7",
+      "id": 14
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-29",
+      "km": 10000,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "Um super carro",
+      "locacaoId": "8",
+      "id": 15
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-30",
+      "km": 15100,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "9",
+      "id": 16
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-30",
+      "km": 10011,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "8",
+      "id": 17
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-30",
+      "km": 15100,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "9",
+      "id": 18
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-30",
+      "km": 22021,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "10",
+      "id": 19
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-30",
+      "km": 22021,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "10",
+      "id": 20
+    },
+    {
+      "tipo": "RETIRADA",
+      "data": "2026-11-30",
+      "km": 22021,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "11",
+      "id": 21
+    },
+    {
+      "tipo": "DEVOLUCAO",
+      "data": "2026-11-30",
+      "km": 22021,
+      "nivelCombustivel": "CHEIO",
+      "observacoes": "",
+      "locacaoId": "11",
+      "id": 22
+    }
+  ],
+  "pagamentos": [
+    {
+      "locacaoId": "1",
+      "data": "2026-11-28",
+      "valor": 180,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 1
+    },
+    {
+      "locacaoId": "2",
+      "data": "2026-11-28",
+      "valor": 280,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 2
+    },
+    {
+      "locacaoId": "3",
+      "data": "2026-11-28",
+      "valor": 280,
+      "forma": "CARTAO_CREDITO",
+      "status": "PAGO",
+      "id": 3
+    },
+    {
+      "locacaoId": "4",
+      "data": "2026-11-29",
+      "valor": 120,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 4
+    },
+    {
+      "locacaoId": "5",
+      "data": "2026-11-29",
+      "valor": 60,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 5
+    },
+    {
+      "locacaoId": "5",
+      "data": "2026-11-29",
+      "valor": 60,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 6
+    },
+    {
+      "locacaoId": "7",
+      "data": "2026-11-29",
+      "valor": 280,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 7
+    },
+    {
+      "locacaoId": "6",
+      "data": "2026-11-29",
+      "valor": 280,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 8
+    },
+    {
+      "locacaoId": "8",
+      "data": "2026-11-30",
+      "valor": 300,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 9
+    },
+    {
+      "locacaoId": "8",
+      "data": "2026-11-30",
+      "valor": 300,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 10
+    },
+    {
+      "locacaoId": "9",
+      "data": "2026-11-30",
+      "valor": 180,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 11
+    },
+    {
+      "locacaoId": "10",
+      "data": "2026-11-30",
+      "valor": 60,
+      "forma": "PIX",
+      "status": "PAGO",
+      "id": 12
+    }
+  ],
+  "notasFiscais": [
+    {
+      "numero": "NF-1-1795880147867",
+      "serie": "1",
+      "dataEmissao": "2026-11-28",
+      "valor": 180,
+      "locacaoId": "1",
+      "id": 1
+    },
+    {
+      "numero": "NF-2-1795880221065",
+      "serie": "1",
+      "dataEmissao": "2026-11-28",
+      "valor": 280,
+      "locacaoId": "2",
+      "id": 2
+    },
+    {
+      "numero": "NF-3-1795880682326",
+      "serie": "1",
+      "dataEmissao": "2026-11-28",
+      "valor": 280,
+      "locacaoId": "3",
+      "id": 3
+    },
+    {
+      "numero": "NF-5-1795998996903",
+      "serie": "1",
+      "dataEmissao": "2026-11-29",
+      "valor": 120,
+      "locacaoId": "5",
+      "id": 4
+    },
+    {
+      "numero": "NF-7-1795999126139",
+      "serie": "1",
+      "dataEmissao": "2026-11-29",
+      "valor": 280,
+      "locacaoId": "7",
+      "id": 5
+    },
+    {
+      "numero": "NF-9-1796083901063",
+      "serie": "1",
+      "dataEmissao": "2026-11-30",
+      "valor": 180,
+      "locacaoId": "9",
+      "id": 6
+    }
+  ]
 }

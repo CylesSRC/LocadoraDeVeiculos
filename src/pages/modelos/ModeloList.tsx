@@ -11,6 +11,7 @@ import { categoriaService } from "../../service/categoriaService";
 import { marcaService } from "../../service/marcaService";
 import { modeloService } from "../../service/modeloService";
 import { veiculoService } from "../../service/veiculoService";
+import { existeRegistroVinculado } from "../../utils/regrasCadastro";
 import { ModeloForm, type DadosModelo } from "./ModeloForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };
@@ -110,7 +111,7 @@ export function ModeloList() {
 
     try {
       const veiculos: Veiculo[] = await veiculoService.listar();
-      const possuiVeiculos = veiculos.some((veiculo) => veiculo.modeloId === modelo.id);
+      const possuiVeiculos = existeRegistroVinculado(veiculos, (veiculo) => veiculo.modeloId === modelo.id);
 
       if (possuiVeiculos) {
         setAviso({

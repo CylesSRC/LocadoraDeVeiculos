@@ -7,6 +7,7 @@ import type { Categoria } from "../../models/Categoria";
 import type { Modelo } from "../../models/Modelo";
 import { categoriaService } from "../../service/categoriaService";
 import { modeloService } from "../../service/modeloService";
+import { existeRegistroVinculado } from "../../utils/regrasCadastro";
 import { CategoriaForm, type DadosCategoria } from "./CategoriaForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };
@@ -84,7 +85,7 @@ export function CategoriaList() {
 
     try {
       const modelos: Modelo[] = await modeloService.listar();
-      const possuiModelos = modelos.some((modelo) => modelo.categoriaId === categoria.id);
+      const possuiModelos = existeRegistroVinculado(modelos, (modelo) => modelo.categoriaId === categoria.id);
 
       if (possuiModelos) {
         setAviso({

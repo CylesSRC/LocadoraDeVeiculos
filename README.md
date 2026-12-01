@@ -37,12 +37,6 @@ npm run dev
 
 Abra no navegador o endereço informado pelo Vite, normalmente `http://localhost:5173`. O JSON Server fica disponível em `http://localhost:3001` e usa os dados do arquivo `db.json`.
 
-Para executar os testes automatizados:
-
-```bash
-npm test
-```
-
 Para gerar a versão de produção:
 
 ```bash

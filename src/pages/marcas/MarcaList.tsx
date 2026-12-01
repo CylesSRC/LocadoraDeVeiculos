@@ -7,6 +7,7 @@ import type { Marca } from "../../models/Marca";
 import type { Modelo } from "../../models/Modelo";
 import { marcaService } from "../../service/marcaService";
 import { modeloService } from "../../service/modeloService";
+import { existeRegistroVinculado } from "../../utils/regrasCadastro";
 import { MarcaForm, type DadosMarca } from "./MarcaForm";
 
 type Aviso = { tipo: "success" | "danger" | "warning" | "info"; texto: string };
@@ -69,7 +70,7 @@ export function MarcaList() {
 
     try {
       const modelos: Modelo[] = await modeloService.listar();
-      const possuiModelos = modelos.some((modelo) => modelo.marcaId === marca.id);
+      const possuiModelos = existeRegistroVinculado(modelos, (modelo) => modelo.marcaId === marca.id);
 
       if (possuiModelos) {
         setAviso({

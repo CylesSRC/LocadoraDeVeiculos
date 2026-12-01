@@ -195,14 +195,13 @@ export function ManutencaoForm({
         }}
       />
       <div className="mb-3">
-        <button
-          className="btn btn-link p-0 text-decoration-none"
-          type="button"
-          aria-expanded={detalhesAberto}
+        <Button
+          label={detalhesAberto ? "Ocultar detalhes" : "Adicionar detalhes"}
+          variant="link"
+          className="p-0 text-decoration-none"
+          ariaExpanded={detalhesAberto}
           onClick={() => setDetalhesAberto((aberto) => !aberto)}
-        >
-          {detalhesAberto ? "Ocultar detalhes" : "Adicionar detalhes"}
-        </button>
+        />
         {tipoServico === "BATIDA_AVARIA" && (
           <span className="small text-secondary ms-2">Descreva a ocorrência.</span>
         )}
