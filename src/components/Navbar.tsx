@@ -2,14 +2,14 @@ import { NavLink } from "react-router-dom";
 
 const links = [
   { label: "Início", path: "/" },
+  { label: "Locações", path: "/locacoes" },
+  { label: "Veículos", path: "/veiculos" },
+  { label: "Clientes", path: "/clientes" },
+  { label: "Pagamentos", path: "/pagamentos" },
+  { label: "Manutenções", path: "/manutencoes" },
   { label: "Marcas", path: "/marcas" },
   { label: "Categorias", path: "/categorias" },
   { label: "Modelos", path: "/modelos" },
-  { label: "Veículos", path: "/veiculos" },
-  { label: "Manutenções", path: "/manutencoes" },
-  { label: "Clientes", path: "/clientes" },
-  { label: "Locações", path: "/locacoes" },
-  { label: "Pagamentos", path: "/pagamentos" },
 ];
 
 export function Navbar() {

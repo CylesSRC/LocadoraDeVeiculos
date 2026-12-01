@@ -17,6 +17,8 @@ interface PagamentoFormProps {
   locacoes: Locacao[];
   clientes: Cliente[];
   veiculos: Veiculo[];
+  locacaoIdFixo?: string;
+  numeroContratoFixo?: string;
   onSubmit: (dados: DadosPagamento) => Promise<void>;
   onCancel: () => void;
 }
@@ -51,12 +53,20 @@ export function PagamentoForm({
   locacoes,
   clientes,
   veiculos,
+  locacaoIdFixo = "",
+  numeroContratoFixo,
   onSubmit,
   onCancel,
 }: PagamentoFormProps) {
-  const [locacaoId, setLocacaoId] = useState(pagamento?.locacaoId ?? "");
+  const locacaoInicialId = pagamento?.locacaoId ?? locacaoIdFixo;
+  const locacaoInicial = locacoes.find((locacao) => locacao.id === locacaoInicialId);
+  const pagamentosIniciais = pagamentos.filter((item) => item.locacaoId === locacaoInicialId);
+  const valorInicial = locacaoInicial
+    ? calcularSaldoDisponivel(locacaoInicial.valorTotal, pagamentosIniciais, pagamento?.id).toFixed(2)
+    : "";
+  const [locacaoId, setLocacaoId] = useState(locacaoInicialId);
   const [data, setData] = useState(pagamento?.data.split("T")[0] ?? dataLocalHoje());
-  const [valor, setValor] = useState(pagamento?.valor.toString() ?? "");
+  const [valor, setValor] = useState(pagamento?.valor.toString() ?? valorInicial);
   const [forma, setForma] = useState<FormaPagamento>(pagamento?.forma ?? "PIX");
   const [status, setStatus] = useState<StatusPagamento>(pagamento?.status ?? "PENDENTE");
   const [erros, setErros] = useState<Record<string, string>>({});
@@ -138,26 +148,29 @@ export function PagamentoForm({
         <AlertMessage type="info" message="Não há locações com saldo disponível para receber um pagamento." />
       )}
 
-      <Select
-        label="Locação"
-        name="locacaoPagamentoId"
-        value={locacaoId}
-        options={opcoesLocacao}
-        required
-        error={erros.locacaoId}
-        onChange={(id) => {
-          setLocacaoId(id);
-          if (!pagamento) {
-            const locacao = locacoes.find((item) => item.id === id);
-            const pagamentosDaLocacao = pagamentos.filter((item) => item.locacaoId === id);
-            const saldo = locacao ? calcularSaldoDisponivel(locacao.valorTotal, pagamentosDaLocacao) : 0;
-            setValor(locacao ? saldo.toFixed(2) : "");
-          }
-        }}
-      />
+      {!locacaoIdFixo && (
+        <Select
+          label="Locação"
+          name="locacaoPagamentoId"
+          value={locacaoId}
+          options={opcoesLocacao}
+          required
+          error={erros.locacaoId}
+          onChange={(id) => {
+            setLocacaoId(id);
+            if (!pagamento) {
+              const locacao = locacoes.find((item) => item.id === id);
+              const pagamentosDaLocacao = pagamentos.filter((item) => item.locacaoId === id);
+              const saldo = locacao ? calcularSaldoDisponivel(locacao.valorTotal, pagamentosDaLocacao) : 0;
+              setValor(locacao ? saldo.toFixed(2) : "");
+            }
+          }}
+        />
+      )}
 
       {locacaoSelecionada && (
         <div className="rounded bg-light p-3 mb-3">
+          {locacaoIdFixo && <p className="mb-1"><strong>Contrato:</strong> {numeroContratoFixo ?? `Locação #${locacaoId}`}</p>}
           <p className="mb-1"><strong>Cliente:</strong> {clienteSelecionado?.nome ?? "Não encontrado"}</p>
           <p className="mb-1"><strong>Veículo:</strong> {veiculoSelecionado?.placa ?? "Não encontrado"}</p>
           <p className="mb-0"><strong>Saldo disponível:</strong> {formatadorMoeda.format(saldoDisponivel)}</p>
