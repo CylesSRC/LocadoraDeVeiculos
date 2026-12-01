@@ -107,6 +107,6 @@ npm run build
 
 ![Consulta de pagamentos](docs/screenshots/pagamentos.png)
 
-## Autoria
+## Autor
 
-Samuel Ribeiro Cyles
+Samuel Cyles
