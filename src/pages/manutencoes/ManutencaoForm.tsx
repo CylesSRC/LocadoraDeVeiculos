@@ -4,11 +4,21 @@ import { Button } from "../../components/Button";
 import { Input } from "../../components/Input";
 import { Select } from "../../components/Select";
 import { TextArea } from "../../components/TextArea";
-import type { Manutencao } from "../../models/Manutencao";
+import type { Manutencao, SituacaoManutencao } from "../../models/Manutencao";
 import type { Modelo } from "../../models/Modelo";
 import type { Veiculo } from "../../models/Veiculo";
 
 export type DadosManutencao = Omit<Manutencao, "id">;
+
+const opcoesSituacao: { value: string; label: string }[] = [
+  { value: "EM_ANDAMENTO", label: "Em andamento" },
+  { value: "CONCLUIDA", label: "Concluída" },
+];
+
+function dataLocalHoje() {
+  const hoje = new Date();
+  return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
+}
 
 interface ManutencaoFormProps {
   manutencao?: Manutencao;
@@ -26,6 +36,12 @@ export function ManutencaoForm({
   onCancel,
 }: ManutencaoFormProps) {
   const [data, setData] = useState(manutencao?.data ?? "");
+  const [situacao, setSituacao] = useState<SituacaoManutencao>(
+    manutencao?.situacao ?? (manutencao ? "CONCLUIDA" : "EM_ANDAMENTO"),
+  );
+  const [dataConclusao, setDataConclusao] = useState(
+    manutencao?.dataConclusao ?? (manutencao && manutencao.situacao !== "EM_ANDAMENTO" ? manutencao.data : dataLocalHoje()),
+  );
   const [descricao, setDescricao] = useState(manutencao?.descricao ?? "");
   const [valor, setValor] = useState(manutencao?.valor.toString() ?? "0");
   const [veiculoId, setVeiculoId] = useState(manutencao?.veiculoId ?? "");
@@ -39,6 +55,8 @@ export function ManutencaoForm({
       label: `${veiculo.placa}${modelo ? ` · ${modelo.nome}` : ""}`,
     };
   });
+  const veiculoSelecionado = veiculos.find((veiculo) => veiculo.id === veiculoId);
+  const modeloSelecionado = modelos.find((modelo) => modelo.id === veiculoSelecionado?.modeloId);
 
   async function enviarFormulario(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,6 +66,12 @@ export function ManutencaoForm({
     const novosErros: Record<string, string> = {};
 
     if (!data) novosErros.data = "Informe a data da manutenção.";
+    if (situacao === "CONCLUIDA" && !dataConclusao) {
+      novosErros.dataConclusao = "Informe a data de conclusão.";
+    }
+    if (situacao === "CONCLUIDA" && data && dataConclusao < data) {
+      novosErros.dataConclusao = "A conclusão não pode ser anterior ao início da manutenção.";
+    }
     if (!descricaoLimpa) novosErros.descricao = "Descreva o serviço realizado.";
     if (!Number.isFinite(valorNumerico) || valorNumerico < 0) {
       novosErros.valor = "Informe um valor válido, igual ou maior que zero.";
@@ -59,7 +83,14 @@ export function ManutencaoForm({
 
     setSalvando(true);
     try {
-      await onSubmit({ data, descricao: descricaoLimpa, valor: valorNumerico, veiculoId });
+      await onSubmit({
+        data,
+        dataConclusao: situacao === "CONCLUIDA" ? dataConclusao : undefined,
+        situacao,
+        descricao: descricaoLimpa,
+        valor: valorNumerico,
+        veiculoId,
+      });
       onCancel();
     } catch {
       // A página exibe a mensagem de erro da API.
@@ -82,15 +113,54 @@ export function ManutencaoForm({
         error={erros.data}
         onChange={setData}
       />
-      <Select
-        label="Veículo"
-        name="veiculoId"
-        value={veiculoId}
-        options={opcoesVeiculo}
-        required
-        error={erros.veiculoId}
-        onChange={setVeiculoId}
-      />
+      {manutencao?.situacao === "EM_ANDAMENTO" ? (
+        <div className="mb-3">
+          <span className="form-label d-block">Veículo</span>
+          <p className="form-control-plaintext mb-0">
+            {veiculoSelecionado
+              ? `${veiculoSelecionado.placa}${modeloSelecionado ? ` · ${modeloSelecionado.nome}` : ""}`
+              : "Veículo não encontrado"}
+          </p>
+        </div>
+      ) : (
+        <Select
+          label="Veículo"
+          name="veiculoId"
+          value={veiculoId}
+          options={opcoesVeiculo}
+          required
+          error={erros.veiculoId}
+          onChange={setVeiculoId}
+        />
+      )}
+      {!manutencao && (
+        <Select
+          label="Situação"
+          name="situacaoManutencao"
+          value={situacao}
+          options={opcoesSituacao}
+          onChange={(valorSelecionado) => setSituacao(valorSelecionado as SituacaoManutencao)}
+        />
+      )}
+      {manutencao && (
+        <AlertMessage
+          type="info"
+          message={situacao === "EM_ANDAMENTO"
+            ? "Esta manutenção está em andamento. Para encerrá-la, use o botão Concluir na lista."
+            : "Este registro já foi concluído. A situação não pode ser alterada por aqui."}
+        />
+      )}
+      {situacao === "CONCLUIDA" && (
+        <Input
+          label="Data de conclusão"
+          name="dataConclusao"
+          type="date"
+          value={dataConclusao}
+          required
+          error={erros.dataConclusao}
+          onChange={setDataConclusao}
+        />
+      )}
       <TextArea
         label="Descrição do serviço"
         name="descricao"
@@ -114,7 +184,7 @@ export function ManutencaoForm({
       <div className="d-flex justify-content-end gap-2">
         <Button label="Cancelar" variant="secondary" onClick={onCancel} />
         <Button
-          label={salvando ? "Salvando..." : "Salvar"}
+          label={salvando ? "Salvando..." : manutencao ? "Salvar alterações" : situacao === "EM_ANDAMENTO" ? "Iniciar manutenção" : "Registrar serviço concluído"}
           type="submit"
           disabled={salvando || veiculos.length === 0}
         />

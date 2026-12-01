@@ -3,9 +3,11 @@ import { AlertMessage } from "../../components/AlertMessage";
 import { Button } from "../../components/Button";
 import { Modal } from "../../components/Modal";
 import { Table, type TableColumn } from "../../components/Table";
-import type { Manutencao } from "../../models/Manutencao";
+import type { Locacao } from "../../models/Locacao";
+import type { Manutencao, SituacaoManutencao } from "../../models/Manutencao";
 import type { Modelo } from "../../models/Modelo";
 import type { Veiculo } from "../../models/Veiculo";
+import { locacaoService } from "../../service/locacaoService";
 import { manutencaoService } from "../../service/manutencaoService";
 import { modeloService } from "../../service/modeloService";
 import { veiculoService } from "../../service/veiculoService";
@@ -23,6 +25,15 @@ function formatarData(data: string) {
   return ano && mes && dia ? `${dia}/${mes}/${ano}` : data;
 }
 
+function situacaoDaManutencao(manutencao: Manutencao): SituacaoManutencao {
+  return manutencao.situacao ?? "CONCLUIDA";
+}
+
+function dataLocalHoje() {
+  const hoje = new Date();
+  return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}-${String(hoje.getDate()).padStart(2, "0")}`;
+}
+
 export function ManutencaoList() {
   const [manutencoes, setManutencoes] = useState<Manutencao[]>([]);
   const [veiculos, setVeiculos] = useState<Veiculo[]>([]);
@@ -31,6 +42,7 @@ export function ManutencaoList() {
   const [modalAberto, setModalAberto] = useState(false);
   const [manutencaoEmEdicao, setManutencaoEmEdicao] = useState<Manutencao | undefined>();
   const [manutencaoParaExcluir, setManutencaoParaExcluir] = useState<Manutencao | undefined>();
+  const [concluindoManutencaoId, setConcluindoManutencaoId] = useState("");
   const [aviso, setAviso] = useState<Aviso | undefined>();
 
   const colunas: TableColumn<Manutencao>[] = [
@@ -38,6 +50,13 @@ export function ManutencaoList() {
       key: "data",
       title: "Data",
       render: (manutencao) => formatarData(manutencao.data),
+    },
+    {
+      key: "dataConclusao",
+      title: "Conclusão",
+      render: (manutencao) => situacaoDaManutencao(manutencao) === "CONCLUIDA"
+        ? formatarData(manutencao.dataConclusao ?? manutencao.data)
+        : "—",
     },
     {
       key: "veiculoId",
@@ -50,6 +69,15 @@ export function ManutencaoList() {
       },
     },
     { key: "descricao", title: "Serviço" },
+    {
+      key: "situacao",
+      title: "Situação",
+      render: (manutencao) => (
+        <span className={`badge ${situacaoDaManutencao(manutencao) === "EM_ANDAMENTO" ? "text-bg-warning" : "text-bg-success"}`}>
+          {situacaoDaManutencao(manutencao) === "EM_ANDAMENTO" ? "Em andamento" : "Concluída"}
+        </span>
+      ),
+    },
     {
       key: "valor",
       title: "Valor",
@@ -95,17 +123,149 @@ export function ManutencaoList() {
   async function salvarManutencao(dados: DadosManutencao) {
     try {
       if (manutencaoEmEdicao?.id) {
+        if (dados.situacao !== situacaoDaManutencao(manutencaoEmEdicao)) {
+          throw new Error("A situação da manutenção deve ser alterada pelos botões da lista.");
+        }
         await manutencaoService.atualizar(manutencaoEmEdicao.id, dados);
         setAviso({ tipo: "success", texto: "Manutenção atualizada." });
+      } else if (dados.situacao === "EM_ANDAMENTO") {
+        const [veiculo, locacoes, manutencoesAtuais] = await Promise.all([
+          veiculoService.buscarPorId(dados.veiculoId),
+          locacaoService.listar(),
+          manutencaoService.listar(),
+        ]);
+        if (!veiculo.id) throw new Error("Não foi possível identificar o veículo selecionado.");
+
+        const possuiLocacaoAberta = locacoes.some(
+          (locacao: Locacao) => locacao.veiculoId === dados.veiculoId && locacao.status === "ABERTA",
+        );
+        if (possuiLocacaoAberta) {
+          throw new Error("Encerre a locação aberta antes de iniciar uma manutenção neste veículo.");
+        }
+
+        const possuiManutencaoAtiva = manutencoesAtuais.some(
+          (item) => item.veiculoId === dados.veiculoId && situacaoDaManutencao(item) === "EM_ANDAMENTO",
+        );
+        if (possuiManutencaoAtiva) {
+          throw new Error("Este veículo já tem uma manutenção em andamento.");
+        }
+
+        const manutencaoCriada = await manutencaoService.criar(dados);
+        try {
+          await veiculoService.atualizar(veiculo.id, {
+            chassi: veiculo.chassi,
+            placa: veiculo.placa,
+            anoFabricacao: veiculo.anoFabricacao,
+            cor: veiculo.cor,
+            kmRodado: veiculo.kmRodado,
+            modeloId: veiculo.modeloId,
+            situacao: "EM_MANUTENCAO",
+          });
+        } catch {
+          if (manutencaoCriada.id) {
+            try {
+              await manutencaoService.excluir(manutencaoCriada.id);
+            } catch {
+              throw new Error("Não foi possível atualizar o veículo e desfazer o registro da manutenção. Confira os dois registros.");
+            }
+          }
+          throw new Error("Não foi possível atualizar a situação do veículo. O registro da manutenção foi desfeito.");
+        }
+        setAviso({ tipo: "success", texto: "Manutenção iniciada. O veículo ficou indisponível para locação." });
       } else {
         await manutencaoService.criar(dados);
-        setAviso({ tipo: "success", texto: "Manutenção registrada." });
+        setAviso({ tipo: "success", texto: "Serviço concluído registrado no histórico." });
       }
       await carregarDados();
-    } catch {
-      setAviso({ tipo: "danger", texto: "Não foi possível salvar a manutenção. Tente novamente." });
-      throw new Error("Falha ao salvar manutenção");
+    } catch (erro) {
+      const texto = erro instanceof Error ? erro.message : "Não foi possível salvar a manutenção.";
+      setAviso({ tipo: "danger", texto });
+      throw new Error(texto);
     }
+  }
+
+  async function concluirManutencao(manutencao: Manutencao) {
+    if (!manutencao.id || situacaoDaManutencao(manutencao) !== "EM_ANDAMENTO") return;
+    setConcluindoManutencaoId(manutencao.id);
+
+    try {
+      const [manutencaoAtual, manutencoesAtuais, locacoes] = await Promise.all([
+        manutencaoService.buscarPorId(manutencao.id),
+        manutencaoService.listar(),
+        locacaoService.listar(),
+      ]);
+      if (situacaoDaManutencao(manutencaoAtual) !== "EM_ANDAMENTO") {
+        throw new Error("Esta manutenção já foi concluída.");
+      }
+      if (manutencaoAtual.data > dataLocalHoje()) {
+        throw new Error("A data de conclusão não pode ser anterior ao início da manutenção.");
+      }
+
+      const possuiLocacaoAberta = locacoes.some(
+        (locacao) => locacao.veiculoId === manutencaoAtual.veiculoId && locacao.status === "ABERTA",
+      );
+      if (possuiLocacaoAberta) {
+        throw new Error("O veículo tem uma locação aberta. Encerre a locação antes de concluir a manutenção.");
+      }
+
+      const veiculo = await veiculoService.buscarPorId(manutencaoAtual.veiculoId);
+      if (!veiculo.id) throw new Error("Não foi possível identificar o veículo desta manutenção.");
+      const outraManutencaoAtiva = manutencoesAtuais.some(
+        (item) => item.id !== manutencaoAtual.id
+          && item.veiculoId === manutencaoAtual.veiculoId
+          && situacaoDaManutencao(item) === "EM_ANDAMENTO",
+      );
+      const situacaoVeiculo = outraManutencaoAtiva ? "EM_MANUTENCAO" : "DISPONIVEL";
+
+      await veiculoService.atualizar(veiculo.id, {
+        chassi: veiculo.chassi,
+        placa: veiculo.placa,
+        anoFabricacao: veiculo.anoFabricacao,
+        cor: veiculo.cor,
+        kmRodado: veiculo.kmRodado,
+        modeloId: veiculo.modeloId,
+        situacao: situacaoVeiculo,
+      });
+
+      try {
+        await manutencaoService.atualizar(manutencao.id, {
+          ...manutencaoAtual,
+          situacao: "CONCLUIDA",
+          dataConclusao: dataLocalHoje(),
+        });
+      } catch {
+        try {
+          await veiculoService.atualizar(veiculo.id, {
+            chassi: veiculo.chassi,
+            placa: veiculo.placa,
+            anoFabricacao: veiculo.anoFabricacao,
+            cor: veiculo.cor,
+            kmRodado: veiculo.kmRodado,
+            modeloId: veiculo.modeloId,
+            situacao: veiculo.situacao,
+          });
+        } catch {
+          throw new Error("Não foi possível concluir o registro nem restaurar a situação do veículo. Confira os dois registros.");
+        }
+        throw new Error("Não foi possível concluir o registro. A situação original do veículo foi restaurada.");
+      }
+
+      setAviso({ tipo: "success", texto: "Manutenção concluída. O veículo voltou a ficar disponível para locação." });
+      await carregarDados();
+    } catch (erro) {
+      const texto = erro instanceof Error ? erro.message : "Não foi possível concluir a manutenção.";
+      setAviso({ tipo: "danger", texto });
+    } finally {
+      setConcluindoManutencaoId("");
+    }
+  }
+
+  function solicitarExclusao(manutencao: Manutencao) {
+    if (situacaoDaManutencao(manutencao) === "EM_ANDAMENTO") {
+      setAviso({ tipo: "warning", texto: "Conclua a manutenção antes de excluir o registro." });
+      return;
+    }
+    setManutencaoParaExcluir(manutencao);
   }
 
   async function excluirManutencao() {
@@ -129,7 +289,7 @@ export function ManutencaoList() {
           <p className="text-primary text-uppercase small fw-semibold mb-1">Frota</p>
           <h1 className="h2 mb-0">Manutenções</h1>
         </div>
-        <Button label="Registrar manutenção" onClick={abrirNovoCadastro} disabled={veiculos.length === 0} />
+        <Button label="Iniciar manutenção" onClick={abrirNovoCadastro} disabled={veiculos.length === 0} />
       </div>
 
       {aviso && (
@@ -153,8 +313,16 @@ export function ManutencaoList() {
               columns={colunas}
               data={manutencoes}
               getRowKey={(manutencao) => manutencao.id ?? `${manutencao.veiculoId}-${manutencao.data}`}
+              renderActions={(manutencao) => situacaoDaManutencao(manutencao) === "EM_ANDAMENTO" ? (
+                <Button
+                  label={concluindoManutencaoId === manutencao.id ? "Concluindo..." : "Concluir"}
+                  variant="success"
+                  disabled={concluindoManutencaoId !== ""}
+                  onClick={() => void concluirManutencao(manutencao)}
+                />
+              ) : null}
               onEdit={abrirEdicao}
-              onDelete={setManutencaoParaExcluir}
+              onDelete={solicitarExclusao}
             />
           )}
         </div>
@@ -162,7 +330,7 @@ export function ManutencaoList() {
 
       <Modal
         show={modalAberto}
-        title={manutencaoEmEdicao ? "Editar manutenção" : "Registrar manutenção"}
+        title={manutencaoEmEdicao ? "Editar manutenção" : "Iniciar manutenção"}
         onClose={() => setModalAberto(false)}
       >
         <ManutencaoForm

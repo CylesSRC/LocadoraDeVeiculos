@@ -135,6 +135,25 @@ export function VeiculoList() {
       throw new Error("Chassi já cadastrado");
     }
 
+    const veiculoIdAtual = veiculoEmEdicao?.id;
+    const possuiManutencaoAtiva = manutencoes.some(
+      (manutencao) => manutencao.veiculoId === veiculoIdAtual && manutencao.situacao === "EM_ANDAMENTO",
+    );
+    if (possuiManutencaoAtiva && dados.situacao !== "EM_MANUTENCAO") {
+      const texto = "Conclua a manutenção antes de deixar este veículo disponível.";
+      setAviso({ tipo: "warning", texto });
+      throw new Error(texto);
+    }
+
+    const possuiLocacaoAberta = locacoes.some(
+      (locacao) => locacao.veiculoId === veiculoIdAtual && locacao.status === "ABERTA",
+    );
+    if (possuiLocacaoAberta && dados.situacao === "EM_MANUTENCAO") {
+      const texto = "Encerre a locação aberta antes de colocar o veículo em manutenção.";
+      setAviso({ tipo: "warning", texto });
+      throw new Error(texto);
+    }
+
     try {
       if (veiculoEmEdicao?.id) {
         await veiculoService.atualizar(veiculoEmEdicao.id, dados);
